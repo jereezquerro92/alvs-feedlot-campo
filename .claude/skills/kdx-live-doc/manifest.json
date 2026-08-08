@@ -418,6 +418,14 @@
       ]
     },
     {
+      "glob": "frontend/src/lib/components/feedlot/GrowthChart.svelte",
+      "links": [
+        "adr-29-metrics-derivation",
+        "adr-28-animal-lifecycle-and-sanitary",
+        "adr-22-showcase-ready-components"
+      ]
+    },
+    {
       "glob": "frontend/src/lib/components/feedlot/KpiCard.svelte",
       "links": [
         "adr-29-metrics-derivation",

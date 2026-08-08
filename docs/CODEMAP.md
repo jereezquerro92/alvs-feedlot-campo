@@ -171,6 +171,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/KpiCard.svelte`
 - `frontend/src/lib/components/feedlot/LotBars.svelte`
@@ -209,9 +210,14 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 
 - `backend/apps/assistant/test_assistant_access.py`
 
+## [[adr-28-animal-lifecycle-and-sanitary]]
+
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
+
 ## [[adr-29-metrics-derivation]]
 
 - `frontend/src/lib/components/feedlot/CostDonut.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/KpiCard.svelte`
 - `frontend/src/lib/components/feedlot/LotBars.svelte`
@@ -427,6 +433,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/HealthEventForm.svelte`
 - `frontend/src/lib/components/feedlot/HerdTable.svelte`
@@ -480,6 +487,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/overlay/HoverCard.svelte`
 - `frontend/src/lib/components/overlay/Popover.svelte`
 - `frontend/src/lib/components/overlay/ScrollArea.svelte`
+- `frontend/src/lib/components/overlay/SidePanel.svelte`
 - `frontend/src/lib/components/overlay/Tooltip.svelte`
 - `frontend/src/lib/components/overlay/index.ts`
 - `frontend/src/lib/components/primitives/CornerNavTriangle.svelte`
@@ -496,15 +504,21 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/shell/NavItem.svelte`
 - `frontend/src/lib/components/shell/NavLockToggle.svelte`
 - `frontend/src/lib/components/shell/NavPanelTitle.svelte`
+- `frontend/src/lib/components/shell/NavPendingBar.svelte`
 - `frontend/src/lib/components/shell/index.ts`
 - `frontend/src/lib/components/shell/nav-fsm.ts`
 - `frontend/src/lib/components/shell/nav.ts`
+- `frontend/src/lib/components/showcase/AccordionDemo.svelte`
+- `frontend/src/lib/components/showcase/AlertDialogDemo.svelte`
 - `frontend/src/lib/components/showcase/BreadcrumbDemo.svelte`
+- `frontend/src/lib/components/showcase/ButtonsBadgesDemo.svelte`
 - `frontend/src/lib/components/showcase/CalendarDemo.svelte`
 - `frontend/src/lib/components/showcase/ChoiceListDemo.svelte`
 - `frontend/src/lib/components/showcase/CollapsibleDemo.svelte`
+- `frontend/src/lib/components/showcase/ConfirmDialogDemo.svelte`
 - `frontend/src/lib/components/showcase/ContextMenuDemo.svelte`
 - `frontend/src/lib/components/showcase/CornerNavTriangleDemo.svelte`
+- `frontend/src/lib/components/showcase/DialogDemo.svelte`
 - `frontend/src/lib/components/showcase/DrawerDemo.svelte`
 - `frontend/src/lib/components/showcase/DropdownMenuDemo.svelte`
 - `frontend/src/lib/components/showcase/FancyDrawerDemo.svelte`
@@ -515,8 +529,10 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/showcase/PaginationDemo.svelte`
 - `frontend/src/lib/components/showcase/PinInputDemo.svelte`
 - `frontend/src/lib/components/showcase/PopoverDemo.svelte`
+- `frontend/src/lib/components/showcase/ProgressDemo.svelte`
 - `frontend/src/lib/components/showcase/RangeCalendarDemo.svelte`
 - `frontend/src/lib/components/showcase/ScrollAreaDemo.svelte`
+- `frontend/src/lib/components/showcase/SidePanelDemo.svelte`
 - `frontend/src/lib/components/showcase/SliderDemo.svelte`
 - `frontend/src/lib/components/showcase/SlotCopy.svelte`
 - `frontend/src/lib/components/showcase/TableOfContentsDemo.svelte`
@@ -1107,6 +1123,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/market/views.py`
 - `backend/apps/metrics/apps.py`
 - `backend/apps/metrics/services.py`
+- `backend/apps/metrics/test_growth_series_and_buckets.py`
 - `backend/apps/metrics/test_metrics.py`
 - `backend/apps/metrics/test_pen_conversion.py`
 - `backend/apps/metrics/test_reproduction_metrics.py`
@@ -1290,6 +1307,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/HealthEventForm.svelte`
 - `frontend/src/lib/components/feedlot/HerdTable.svelte`
@@ -1339,6 +1357,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/overlay/HoverCard.svelte`
 - `frontend/src/lib/components/overlay/Popover.svelte`
 - `frontend/src/lib/components/overlay/ScrollArea.svelte`
+- `frontend/src/lib/components/overlay/SidePanel.svelte`
 - `frontend/src/lib/components/overlay/Tooltip.svelte`
 - `frontend/src/lib/components/primitives/CornerNavTriangle.svelte`
 - `frontend/src/lib/components/primitives/HomeTriangle.svelte`
@@ -1353,12 +1372,18 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/shell/NavItem.svelte`
 - `frontend/src/lib/components/shell/NavLockToggle.svelte`
 - `frontend/src/lib/components/shell/NavPanelTitle.svelte`
+- `frontend/src/lib/components/shell/NavPendingBar.svelte`
+- `frontend/src/lib/components/showcase/AccordionDemo.svelte`
+- `frontend/src/lib/components/showcase/AlertDialogDemo.svelte`
 - `frontend/src/lib/components/showcase/BreadcrumbDemo.svelte`
+- `frontend/src/lib/components/showcase/ButtonsBadgesDemo.svelte`
 - `frontend/src/lib/components/showcase/CalendarDemo.svelte`
 - `frontend/src/lib/components/showcase/ChoiceListDemo.svelte`
 - `frontend/src/lib/components/showcase/CollapsibleDemo.svelte`
+- `frontend/src/lib/components/showcase/ConfirmDialogDemo.svelte`
 - `frontend/src/lib/components/showcase/ContextMenuDemo.svelte`
 - `frontend/src/lib/components/showcase/CornerNavTriangleDemo.svelte`
+- `frontend/src/lib/components/showcase/DialogDemo.svelte`
 - `frontend/src/lib/components/showcase/DrawerDemo.svelte`
 - `frontend/src/lib/components/showcase/DropdownMenuDemo.svelte`
 - `frontend/src/lib/components/showcase/FancyDrawerDemo.svelte`
@@ -1369,8 +1394,10 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/showcase/PaginationDemo.svelte`
 - `frontend/src/lib/components/showcase/PinInputDemo.svelte`
 - `frontend/src/lib/components/showcase/PopoverDemo.svelte`
+- `frontend/src/lib/components/showcase/ProgressDemo.svelte`
 - `frontend/src/lib/components/showcase/RangeCalendarDemo.svelte`
 - `frontend/src/lib/components/showcase/ScrollAreaDemo.svelte`
+- `frontend/src/lib/components/showcase/SidePanelDemo.svelte`
 - `frontend/src/lib/components/showcase/SliderDemo.svelte`
 - `frontend/src/lib/components/showcase/SlotCopy.svelte`
 - `frontend/src/lib/components/showcase/TableOfContentsDemo.svelte`
@@ -1520,6 +1547,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/HealthEventForm.svelte`
 - `frontend/src/lib/components/feedlot/HerdTable.svelte`
@@ -1573,6 +1601,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/overlay/HoverCard.svelte`
 - `frontend/src/lib/components/overlay/Popover.svelte`
 - `frontend/src/lib/components/overlay/ScrollArea.svelte`
+- `frontend/src/lib/components/overlay/SidePanel.svelte`
 - `frontend/src/lib/components/overlay/Tooltip.svelte`
 - `frontend/src/lib/components/overlay/index.ts`
 - `frontend/src/lib/components/primitives/CornerNavTriangle.svelte`
@@ -1589,15 +1618,21 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/shell/NavItem.svelte`
 - `frontend/src/lib/components/shell/NavLockToggle.svelte`
 - `frontend/src/lib/components/shell/NavPanelTitle.svelte`
+- `frontend/src/lib/components/shell/NavPendingBar.svelte`
 - `frontend/src/lib/components/shell/index.ts`
 - `frontend/src/lib/components/shell/nav-fsm.ts`
 - `frontend/src/lib/components/shell/nav.ts`
+- `frontend/src/lib/components/showcase/AccordionDemo.svelte`
+- `frontend/src/lib/components/showcase/AlertDialogDemo.svelte`
 - `frontend/src/lib/components/showcase/BreadcrumbDemo.svelte`
+- `frontend/src/lib/components/showcase/ButtonsBadgesDemo.svelte`
 - `frontend/src/lib/components/showcase/CalendarDemo.svelte`
 - `frontend/src/lib/components/showcase/ChoiceListDemo.svelte`
 - `frontend/src/lib/components/showcase/CollapsibleDemo.svelte`
+- `frontend/src/lib/components/showcase/ConfirmDialogDemo.svelte`
 - `frontend/src/lib/components/showcase/ContextMenuDemo.svelte`
 - `frontend/src/lib/components/showcase/CornerNavTriangleDemo.svelte`
+- `frontend/src/lib/components/showcase/DialogDemo.svelte`
 - `frontend/src/lib/components/showcase/DrawerDemo.svelte`
 - `frontend/src/lib/components/showcase/DropdownMenuDemo.svelte`
 - `frontend/src/lib/components/showcase/FancyDrawerDemo.svelte`
@@ -1608,8 +1643,10 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/showcase/PaginationDemo.svelte`
 - `frontend/src/lib/components/showcase/PinInputDemo.svelte`
 - `frontend/src/lib/components/showcase/PopoverDemo.svelte`
+- `frontend/src/lib/components/showcase/ProgressDemo.svelte`
 - `frontend/src/lib/components/showcase/RangeCalendarDemo.svelte`
 - `frontend/src/lib/components/showcase/ScrollAreaDemo.svelte`
+- `frontend/src/lib/components/showcase/SidePanelDemo.svelte`
 - `frontend/src/lib/components/showcase/SliderDemo.svelte`
 - `frontend/src/lib/components/showcase/SlotCopy.svelte`
 - `frontend/src/lib/components/showcase/TableOfContentsDemo.svelte`
