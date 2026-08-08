@@ -38,6 +38,7 @@ export { default as FeedlotShell } from "./FeedlotShell.svelte";
 export { default as ClientSwitcher } from "./ClientSwitcher.svelte";
 export { default as KpiCard } from "./KpiCard.svelte";
 export { default as GrowthCostChart } from "./GrowthCostChart.svelte";
+export { default as GrowthChart } from "./GrowthChart.svelte";
 export { default as CostDonut } from "./CostDonut.svelte";
 export { default as LotBars } from "./LotBars.svelte";
 export { default as RecentMovements } from "./RecentMovements.svelte";

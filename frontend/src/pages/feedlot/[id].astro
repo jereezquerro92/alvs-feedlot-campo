@@ -54,15 +54,29 @@ const client = await getJson(`/api/clients/${id}/`);
 // An unknown client id bounces back to the clients list, not a broken page.
 if (!client) return Astro.redirect("/feedlot/");
 
-const [summary, account, animalsData, lotsData, pricesData, dailyCostData, clientsData] = await Promise.all([
-  getJson(`/api/clients/${id}/metrics/summary/`),
-  getJson(`/api/clients/${id}/metrics/account/`),
-  getJson(`/api/animals/?client=${id}`),
-  getJson(`/api/lots/?client=${id}`),
-  getJson(`/api/market-prices/?source=canuelas`),
-  getJson(`/api/clients/${id}/metrics/daily-cost/`),
-  getJson(`/api/clients/`),
-]);
+// Dashboard filters travel in the URL so the SSR page IS the filtered state:
+// shareable, back-button correct, and no client-side refetch ([[FRONTEND]]).
+const BUCKETS = ["day", "week", "month"] as const;
+const rawBucket = Astro.url.searchParams.get("bucket") ?? "day";
+const bucket = (BUCKETS as readonly string[]).includes(rawBucket) ? rawBucket : "day";
+// Only a positive integer reaches the backend; anything else is treated as "all
+// lots" rather than forwarded for the API to reject.
+const rawLot = Astro.url.searchParams.get("lot") ?? "";
+const lot = /^\d+$/.test(rawLot) ? rawLot : "";
+const lotQuery = lot ? `&lot=${lot}` : "";
+
+const [summary, account, animalsData, lotsData, pricesData, dailyCostData, clientsData, growthData, conversionData] =
+  await Promise.all([
+    getJson(`/api/clients/${id}/metrics/summary/`),
+    getJson(`/api/clients/${id}/metrics/account/`),
+    getJson(`/api/animals/?client=${id}`),
+    getJson(`/api/lots/?client=${id}`),
+    getJson(`/api/market-prices/?source=canuelas`),
+    getJson(`/api/clients/${id}/metrics/daily-cost/?bucket=${bucket}${lotQuery}`),
+    getJson(`/api/clients/`),
+    getJson(`/api/clients/${id}/metrics/growth-series/?x=1${lotQuery}`),
+    getJson(`/api/clients/${id}/metrics/conversion/?x=1${lotQuery}`),
+  ]);
 
 const asArray = (d: unknown): any[] =>
   Array.isArray(d) ? d : ((d as any)?.results ?? []);
@@ -74,6 +88,7 @@ const dailyCost = asArray(dailyCostData);
 // Roster for the topbar client dropdown (module-first redesign). A lot-owner
 // portal session only ever sees its own client, so the dropdown collapses to one.
 const clients = asArray(clientsData);
+const growthTargets = asArray(growthData?.targets);
 
 const pending = me !== null && !hasRole(me);
 
@@ -91,6 +106,10 @@ Astro.response.headers.set("Cache-Control", "no-store");
     prices={prices}
     animals={animals}
     lots={lots}
+    growthTargets={growthTargets}
+    conversion={conversionData}
+    selectedLot={lot}
+    bucket={bucket}
   >
     <SessionBadge
       client:load

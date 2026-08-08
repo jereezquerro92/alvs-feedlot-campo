@@ -13,6 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.clients.models import Client
+from apps.livestock.models import Lot
 from apps.metrics import services
 from apps.users.roles import ClientScopedReadPermission, GeneticsAccess
 
@@ -39,6 +40,18 @@ class _ClientMetricView(APIView):
     def compute(self, *, client, start, end):  # pragma: no cover - abstract
         raise NotImplementedError
 
+    def lot(self, client):
+        """`?lot=` resolved WITHIN this client — never across tenants.
+
+        Scoping the lookup by client is what keeps `?lot=` from becoming a hole
+        in the client scoping the permission class enforces: an id belonging to
+        another client 404s instead of leaking that lot's numbers.
+        """
+        raw = self.request.query_params.get("lot")
+        if not raw:
+            return None
+        return get_object_or_404(Lot, pk=raw, client=client)
+
 
 class SummaryView(_ClientMetricView):
     def compute(self, *, client, start, end):
@@ -47,7 +60,13 @@ class SummaryView(_ClientMetricView):
 
 class DailyCostView(_ClientMetricView):
     def compute(self, *, client, start, end):
-        return services.daily_cost(client=client, start=start, end=end)
+        return services.daily_cost(
+            client=client,
+            start=start,
+            end=end,
+            bucket=self.request.query_params.get("bucket", "day"),
+            lot=self.lot(client),
+        )
 
 
 class GrowthView(_ClientMetricView):
@@ -55,9 +74,20 @@ class GrowthView(_ClientMetricView):
         return services.kilos_gained(client=client, start=start, end=end)
 
 
+class GrowthSeriesView(_ClientMetricView):
+    """The per-weighing series the dashboard draws (`?lot=` narrows to one lot)."""
+
+    def compute(self, *, client, start, end):
+        return services.growth_series_report(
+            client=client, start=start, end=end, lot=self.lot(client)
+        )
+
+
 class ConversionView(_ClientMetricView):
     def compute(self, *, client, start, end):
-        return services.conversion(client=client, start=start, end=end)
+        return services.conversion(
+            client=client, start=start, end=end, lot=self.lot(client)
+        )
 
 
 class MortalityView(_ClientMetricView):
