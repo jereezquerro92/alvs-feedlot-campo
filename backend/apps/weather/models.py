@@ -1,13 +1,14 @@
-"""LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-Governed by: [[adr-03-api-and-backend]]
+"""LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+Governed by: [[adr-51-api-and-backend]] · [[adr-53-api-membrane]]
 Docs: [[BACKEND]]
 API: [[API]]
 LIVE-DOC:END"""
 
-"""Weather log (adr-37 decision 5): an immutable per-date rainfall/weather record.
+"""Weather log (adr-37 decision 5): per-(site, date) rainfall/weather record.
 
 Independent of the ledger and the domain — an environmental fact the metrics read,
-never an economic event. Immutable once written; a correction is another record.
+never an economic event. Idempotent by (site, date): re-registration updates the
+row so rainfall_summary does not double-count corrections.
 """
 
 from django.conf import settings
@@ -33,6 +34,12 @@ class WeatherLog(models.Model):
     class Meta:
         ordering = ["-date", "-id"]
         indexes = [models.Index(fields=["site", "-date"])]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["site", "date"],
+                name="weather_log_site_date_uniq",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.site or 'default'} {self.date} {self.rainfall_mm}mm"

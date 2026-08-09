@@ -1,10 +1,10 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
 <!--
-  Data-entry surface for one client ([[FEEDLOT]], [[bdd-13-feedlot-data-entry]]).
+  Data-entry surface for one client ([[FEEDLOT]]).
   Unlike the read-only views, this one is a single hydrated island (rung 3 of the
   interactivity ladder, [[adr-04-frontend-and-design-system]] rule 3): it owns the
   herd and feed/health write forms whose submit state lives client-side. Each form
@@ -15,9 +15,9 @@
 -->
 <script lang="ts">
   import * as Card from "$lib/components/ui/card";
-  import { Badge } from "$lib/components/ui/badge";
   import { Button } from "$lib/components/ui/button";
   import { SectionTitle } from "$lib/components/primitives/titles";
+  import FeedlotShell from "$lib/components/feedlot/FeedlotShell.svelte";
   import SessionBadge from "$lib/components/auth/SessionBadge.svelte";
   import {
     FeedingForm,
@@ -33,7 +33,6 @@
   import { t } from "../../../i18n";
 
   let {
-    projectSlug = "",
     client = null,
     animals = [],
     lots = [],
@@ -46,7 +45,6 @@
     me = null,
     pending = false,
   }: {
-    projectSlug?: string;
     client?: { id: number; name: string; kind?: string } | null;
     animals?: Array<Record<string, any>>;
     lots?: Array<Record<string, any>>;
@@ -68,21 +66,23 @@
   }
 </script>
 
-<div class="min-h-screen flex flex-col">
-  <header class="flex w-full items-center justify-between gap-4 px-6 pt-8 sm:px-10">
-    <Badge variant="outline" class="text-sm font-semibold tracking-wide">{projectSlug}</Badge>
-    <SessionBadge
-      {me}
-      {pending}
-      {publicBackendUrl}
-      loginLabel={t("auth_login")}
-      logoutLabel={t("auth_logout")}
-    />
-  </header>
+<FeedlotShell
+  active="intake"
+  currentClient={client}
+  breadcrumb={t("feedlot_load_title")}
+>
+  <SessionBadge
+    slot="session"
+    {me}
+    {pending}
+    {publicBackendUrl}
+    loginLabel={t("auth_login")}
+    logoutLabel={t("auth_logout")}
+  />
 
-  <main class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
+  <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
     <div class="flex flex-col gap-2">
-      <SectionTitle as="h1">{t("feedlot_load_title")}</SectionTitle>
+      <h1 class="text-2xl font-bold tracking-tight">{t("feedlot_load_title")}</h1>
       <p class="text-sm text-muted-foreground">{client?.name ?? t("feedlot_dash_fallback")}</p>
       <p class="max-w-2xl text-sm text-muted-foreground">{t("feedlot_load_intro")}</p>
       {#if client?.id}
@@ -218,5 +218,5 @@
     <div>
       <Button href="/feedlot/" variant="secondary" size="sm">{t("feedlot_back_clients")}</Button>
     </div>
-  </main>
-</div>
+  </div>
+</FeedlotShell>

@@ -1,4 +1,4 @@
-"""LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
+"""LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
 Docs: [[BACKEND]]
 LIVE-DOC:END"""
 
@@ -98,6 +98,25 @@ def test_sender_failure_is_recorded_not_raised():
     assert notification.status == Notification.Status.FAILED
     assert notification.error
     assert notification.sent_at is None
+
+
+@debug
+def test_unexpected_send_exception_keeps_failed_audit_row():
+    """Non-SenderError must not roll back the Notification audit (adr-36 rule 3)."""
+    from unittest import mock
+
+    client = _client()
+    with mock.patch(
+        "apps.notifications.services.get_sender",
+        return_value=mock.Mock(send=mock.Mock(side_effect=RuntimeError("boom"))),
+    ):
+        notification = send_notification(
+            client=client, channel=Notification.Channel.WHATSAPP,
+            to_address=client.contact, subject="s", body="b",
+        )
+    assert Notification.objects.count() == 1
+    assert notification.status == Notification.Status.FAILED
+    assert "boom" in notification.error
 
 
 @debug

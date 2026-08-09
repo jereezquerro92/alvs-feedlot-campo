@@ -1,10 +1,10 @@
-/* LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
- * Governed by: [[adr-04-frontend-and-design-system]]
+/* LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+ * Governed by: [[adr-52-frontend-and-design-system]]
  * Docs: [[FRONTEND]]
  * LIVE-DOC:END */
 
 // Keys are English snake_case (GLOSSARY: message ID); values own the Spanish
-// copy (LOCALIZATION, adr-01 r3-r4). Component/variant names rendered as demo
+// copy (LOCALIZATION, adr-12 r3-r4). Component/variant names rendered as demo
 // labels (Showcase, DataTable, Ghost, ...) are code identifiers and stay
 // English inside the Spanish value.
 //
@@ -23,14 +23,20 @@ export const es = {
   nav_showcase: "Showcase",
   nav_chatui: "Chat",
   nav_profile: "Perfil",
+  nav_home: "Inicio",
+  breadcrumb_nav: "Ruta",
   m365_status: "Estado M365",
 
   // login landing (/) — the landing IS the login (redesign)
+  // Subtitle voice from ALVS Group public identity (linktr.ee/alvsgroup):
+  // holding empresarial with ganadería among its verticals.
   login_title: "Feedlot ALVS",
-  login_subtitle: "Gestión de hacienda, alimentación y cuenta corriente",
+  login_subtitle: "ALVS Group · Ganadería",
   login_hint: "Iniciá sesión para acceder al panel del feedlot.",
   login_pending_hint:
     "Tu sesión está iniciada. Podés cerrarla desde el menú de arriba a la derecha.",
+  login_support_prefix: "¿Algún problema?",
+  login_support_email: "support@alvsgroup.com",
 
   // auth components
   auth_login: "Ingresar",
@@ -43,18 +49,52 @@ export const es = {
 
   // theme components
   theme_toggle_mode: "Cambiar entre tema claro y oscuro",
+  theme_mode_light: "Tema claro",
+  theme_mode_dark: "Tema oscuro",
+
+  // /profile/ AppearanceCard
+  appearance_title: "Apariencia",
+  appearance_packs: "Colecciones",
+  appearance_packs_hint:
+    "Aplicá un pack curado a ambos modos; después podés afinar colores. Guardar persiste el blob.",
+  appearance_pack_kodexarg: "kodexArg",
+  appearance_pack_jeremias: "Jeremías",
+  appearance_pack_militar: "Militar",
+  appearance_pack_amber: "Ámbar",
+  appearance_bg_preset: "Fondo",
+  appearance_bg_default: "Default",
+  appearance_bg_melt: "Melt",
+  appearance_sidebar_side: "Lado del menú",
+  appearance_sidebar_left: "Izquierda",
+  appearance_sidebar_right: "Derecha",
+  appearance_mode_light: "Claro",
+  appearance_mode_dark: "Oscuro",
+  appearance_color_canvas: "Canvas",
+  appearance_color_dots: "Puntos",
+  appearance_color_surface: "Superficie",
+  appearance_color_foreground: "Texto",
+  appearance_color_primary: "Primario",
+  appearance_color_secondary: "Secundario",
+  appearance_color_accent: "Acento",
+  appearance_color_clear: "Limpiar color",
+  appearance_radius: "Radio",
+  appearance_reset: "Restablecer",
+  appearance_save: "Guardar",
+  appearance_saving: "Guardando…",
+  appearance_saved: "Apariencia guardada.",
+  appearance_incomplete: "Definí canvas y puntos en ambos modos antes de guardar.",
+  appearance_save_failed: "No se pudo guardar ({status})",
+  appearance_save_failed_network: "No se pudo guardar",
 
   // /chatui/ — router chat surface ([[CHATBOT]], adr-15)
   chatui_router_title: "Router",
-  chatui_router_empty:
-    "Pedí una página o una acción — el router la relaciona con un destino permitido. Nunca redacta una respuesta libre.",
-  chatui_composer_placeholder: "Escribí un mensaje",
+  chatui_router_empty: "Escribí un pedido para empezar.",
+  chatui_composer_placeholder: "Página o acción…",
   chatui_composer_aria_label: "Mensaje de chat",
   chatui_composer_send: "Enviar",
-  chatui_composer_placeholder_example_1: "Dame el último balance de la empresa XYZ",
-  chatui_composer_placeholder_example_2:
-    "Lista personas trabajando ahora mismo en la estación de servicio",
-  chatui_composer_placeholder_example_3: "Quiero elevar un ticket con un problema",
+  chatui_composer_placeholder_example_1: "Abrir clientes",
+  chatui_composer_placeholder_example_2: "Ir al perfil",
+  chatui_composer_placeholder_example_3: "Ver el lote",
   chatui_message_go: "Ir",
   chatui_message_confirm: "Confirmar",
   router_outcome_escalate: "Esto necesita a una persona — quedó marcado para seguimiento.",
@@ -64,6 +104,15 @@ export const es = {
   router_outcome_throttled: "Estás enviando mensajes muy rápido — esperá un momento.",
   router_outcome_network_error: "Algo falló al contactar al asistente. Probá de nuevo.",
 
+  // shell/ChatDrawer — the same router surface, docked to the right edge
+  shell_chat_drawer_open: "Abrir el router",
+  shell_chat_drawer_close: "Cerrar el router",
+  // shell / FeedlotFancyNav
+  shell_nav_label: "Menú",
+  shell_nav_badge_pending: "pendientes",
+  shell_nav_lock_aria: "Fijar menú al borde",
+  shell_nav_unlock_aria: "Liberar menú flotante",
+
   // /profile/
   profile_title: "Perfil",
   profile_intro: "Administrá tu cuenta y tu apariencia.",
@@ -71,11 +120,14 @@ export const es = {
   // /showcase/components/ — gallery chrome
   gallery_title: "Componentes",
   gallery_intro:
-    "Cada componente compuesto que este template incluye, con sus valores por defecto guiados por tokens y bajo el tema dark-melt — tipografía, botones, datos, tiles de panel, la superficie de chat del router, overlays Melt y sesión.",
+    "Cada componente compuesto que este template incluye, con sus valores por defecto guiados por tokens y bajo el tema light-melt — tipografía, botones, datos, tiles de panel, la superficie de chat del router, overlays Melt y sesión.",
   gallery_reco_title: "Recomendados para dashboards financieros y reportes",
   gallery_reco_body:
     "DataTable, NumericValue, MetricTileStrip, StatusBadge, ChipFilterBar, EntityGrid y SummaryCard son los componentes más aptos para ese dominio — es solo una guía; todos los componentes siguen siendo agnósticos del negocio.",
   gallery_typography: "Tipografía",
+  gallery_page_header: "Operación del día",
+  gallery_page_header_subtitle:
+    "Título en color primary, subtítulo muted, acciones al costado — el default de página.",
   gallery_typography_note:
     "PageTitle renderiza el <title> del documento en el servidor, sin directiva de cliente — Base.astro ya lo usa en todas las páginas, incluida esta, así que no tiene demo visual aparte. SectionTitle provee las tres escalas de título de abajo.",
   gallery_scale_h1: "Título de sección — escala h1",
@@ -95,6 +147,13 @@ export const es = {
   gallery_metrictiles: "MetricTileStrip — clickeable",
   gallery_entitygrid: "EntityGrid de EntityCards",
   gallery_summarycard: "SummaryCard",
+  gallery_choice_list: "ChoiceList — control grande de elección",
+  gallery_choice_list_title: "Elegí una cuenta",
+  gallery_choice_list_subtitle: "Un toque abre la operación.",
+  demo_choice_a: "Don Alberto",
+  demo_choice_b: "Estancia La Esperanza",
+  demo_choice_badge_own: "Hacienda propia",
+  demo_choice_badge_board: "Hotelería",
   gallery_chat: "Chat",
   gallery_chat_note:
     "La superficie del router: solo resultados de enum cerrado, cero prosa libre. El mismo componente que chatui.astro renderiza a página completa.",
@@ -105,8 +164,13 @@ export const es = {
   gallery_hover_card: "Hover Card",
   gallery_scroll_area: "Scroll Area",
   gallery_drawer: "Drawer",
+  gallery_fancy_drawer: "Fancy Drawer",
+  gallery_side_panel: "Side Panel",
   gallery_home_triangle: "Home Triangle",
   gallery_corner_nav_triangle: "Corner Nav Triangle",
+  gallery_alert_dialog: "Alert Dialog",
+  gallery_confirm_dialog: "Confirm Dialog",
+  gallery_dialog: "Dialog",
   gallery_form: "Formulario",
   gallery_select: "Select",
   gallery_combobox: "Combobox",
@@ -125,6 +189,7 @@ export const es = {
   gallery_dropdownmenu: "Menú desplegable",
   gallery_contextmenu: "Menú contextual",
   gallery_menubar: "Barra de menú",
+  gallery_breadcrumb: "Breadcrumb",
   gallery_toc: "Tabla de contenidos",
   gallery_feedback: "Feedback",
   gallery_progress: "Progreso",
@@ -193,13 +258,42 @@ export const es = {
   drawer_close: "Cerrar panel",
   drawer_empty: "Sin contenido",
   demo_drawer_note:
-    "Los dos drawers están anclados a los bordes de la ventana y arrancan plegados: usá las pestañas de la izquierda y la derecha para deslizarlos.",
-  demo_drawer_left_title: "Navegación",
-  demo_drawer_left_body:
-    "Drawer izquierdo colapsable — ideal para la navegación principal del shell de la aplicación.",
-  demo_drawer_right_title: "Detalles",
-  demo_drawer_right_body:
-    "Drawer derecho colapsable — ideal para contexto, filtros o el detalle de la fila seleccionada.",
+    "Drawer es el panel de borde a altura completa. En esta galería no se monta en vivo: solo un Fancy Drawer a la izquierda y otro a la derecha pueden ocupar los bordes del viewport.",
+  // FancyDrawer — floating sibling of Drawer (⅔ width, vertical center, exposed-side radius)
+  fancy_drawer_default_title: "Panel",
+  fancy_drawer_open: "Abrir panel",
+  fancy_drawer_close: "Cerrar panel",
+  fancy_drawer_empty: "Sin contenido",
+  demo_fancy_drawer_note:
+    "Un Fancy Drawer a la izquierda y otro a la derecha: ⅔ de ancho, altura al contenido (centrado en el viewport), esquinas redondeadas del lado expuesto. Hover / dismiss igual que Drawer.",
+  demo_fancy_drawer_left_title: "Fancy · izquierdo",
+  demo_fancy_drawer_left_body:
+    "Contenido centrado en vertical. Bordes derechos redondeados; el borde izquierdo queda al ras del viewport.",
+  demo_fancy_drawer_right_title: "Fancy · derecho",
+  demo_fancy_drawer_right_body:
+    "Contenido centrado en vertical. Bordes izquierdos redondeados; el borde derecho queda al ras del viewport.",
+  // SidePanel — persistent docked rail / context panel + gallery demo
+  side_panel_default_title: "Panel",
+  side_panel_open: "Abrir panel lateral",
+  side_panel_close: "Cerrar panel lateral",
+  side_panel_empty: "Sin contenido",
+  demo_side_panel_note:
+    "Side Panel montado dentro de un recuadro recortado (no en los bordes vivos del viewport — esos los ocupa Fancy Drawer). Uno a la izquierda y otro a la derecha, ambos colapsados por defecto.",
+  demo_side_panel_left_title: "Side · izquierdo",
+  demo_side_panel_left_body: "Rail / contexto de detalle a altura completa, anclado al borde.",
+  demo_side_panel_right_title: "Side · derecho",
+  demo_side_panel_right_body: "El mismo patrón del otro lado: peek tab + deslizamiento off-screen.",
+  // Alert / confirm dialog gallery copy
+  demo_alert_dialog_trigger: "Abrir alert dialog",
+  demo_alert_dialog_title: "¿Confirmar acción?",
+  demo_alert_dialog_desc: "Composición bare de los primitivos ui/alert-dialog — la Action no muta nada.",
+  demo_alert_dialog_cancel: "Cancelar",
+  demo_alert_dialog_confirm: "Confirmar",
+  demo_confirm_dialog_trigger: "Abrir confirmación",
+  demo_confirm_dialog_title: "¿Eliminar el registro?",
+  demo_confirm_dialog_desc: "ConfirmDialog envuelve alert-dialog con onconfirm en no-op por defecto.",
+  demo_confirm_dialog_cancel: "Cancelar",
+  demo_confirm_dialog_confirm: "Eliminar",
   // HomeTriangle — component default (adr-22 zero-prop state) + gallery demo
   home_triangle_aria_label: "Inicio",
   demo_home_triangle_note:
@@ -316,8 +410,7 @@ export const es = {
 
   // feedlot — lista de clientes
   feedlot_clients_title: "Clientes del feedlot",
-  feedlot_clients_intro:
-    "Cada cliente con hacienda en el feedlot y el saldo de su cuenta corriente. Entrá a un cliente para ver su panel.",
+  feedlot_clients_intro: "Elegí un cliente para abrir su operación.",
   feedlot_col_client: "Cliente",
   feedlot_col_kind: "Tipo",
   feedlot_col_taxid: "CUIT",
@@ -342,13 +435,13 @@ export const es = {
   feedlot_col_current_weight: "Peso actual (kg)",
   feedlot_empty_lots: "Sin lotes.",
   feedlot_empty_animals: "Sin animales individuales.",
-  feedlot_back_clients: "← Clientes",
+  feedlot_back_clients: "Clientes",
 
   // Current account / ledger (adr-25)
   feedlot_ledger_cta: "Cuenta corriente",
   feedlot_ledger_title: "Cuenta corriente",
   feedlot_ledger_intro:
-    "El extracto de la cuenta: cada movimiento es un asiento inmutable. Un error se corrige con un asiento nuevo, nunca editando el anterior. El saldo es Σ débitos − Σ créditos; positivo significa que el cliente debe.",
+    "El extracto de la cuenta: cada movimiento es un asiento inmutable. Un error se corrige con un asiento nuevo, nunca editando el anterior. El saldo es la suma de débitos menos la suma de créditos; positivo significa que el cliente debe.",
   feedlot_ledger_balance: "Saldo",
   feedlot_ledger_balance_hint: "positivo = el cliente debe",
   feedlot_ledger_total_debit: "Total débitos",
@@ -447,12 +540,12 @@ export const es = {
   feedlot_schedule_enroll_desc:
     "Inscribí un animal o lote en un plan a partir de una fecha. No genera cargo.",
 
-  // Data-entry (bdd-13)
+  // Data-entry
   feedlot_load_cta: "Cargar datos",
   feedlot_load_title: "Cargar datos",
   feedlot_load_intro:
     "Registrá una ración o un pesaje. Cada carga es un hecho inmutable: se corrige con un hecho nuevo, nunca editando el anterior.",
-  feedlot_load_view_panel: "Ver panel actualizado →",
+  feedlot_load_view_panel: "Ver panel actualizado",
   feedlot_load_section_herd: "Hacienda",
   feedlot_load_section_feed: "Alimento y sanidad",
   feedlot_form_feeding_title: "Ración",
@@ -476,12 +569,13 @@ export const es = {
     "El alimento lo trajo el cliente: descuenta su stock, sin cargo.",
   feedlot_form_weight: "Peso (kg)",
   feedlot_form_date: "Fecha",
+  feedlot_form_date_placeholder: "Elegir fecha",
   feedlot_form_head_count: "Cabezas pesadas",
   feedlot_form_head_count_hint:
     "Opcional. Para lotes: cuántas cabezas cubre este peso total.",
   feedlot_form_save_feeding: "Registrar ración",
   feedlot_form_save_weighing: "Registrar pesaje",
-  feedlot_form_saved: "Guardado ✓",
+  feedlot_form_saved: "Guardado",
   feedlot_form_error: "No se pudo guardar. Revisá los datos.",
 
   // --- Intake (alta de hacienda) ---
@@ -607,7 +701,7 @@ export const es = {
   feedlot_racion_preview: "Se van a registrar {n} raciones ({lots} lote/s × {feeds} alimento/s × {days} día/s).",
   feedlot_racion_save: "Servir ración",
   feedlot_racion_saving: "Registrando…",
-  feedlot_racion_done: "Listo ✓ {n} raciones registradas.",
+  feedlot_racion_done: "Listo: {n} raciones registradas.",
   feedlot_racion_partial: "Parcial: {ok} registradas, {fail} con error.",
 
   // --- Client creation (alta de cliente) ---
@@ -621,7 +715,7 @@ export const es = {
   // --- shared field labels for new selects ---
   feedlot_form_head_count_generic: "Cabezas",
 
-  // --- Dashboard app shell: sidebar navigation (adr-04, DESIGN-SYSTEM) ---
+  // --- Dashboard app shell: sidebar navigation (adr-52, DESIGN-SYSTEM) ---
   feedlot_brand_subtitle: "Feedlot · Campo",
   feedlot_nav_section_operation: "Operación",
   feedlot_nav_dashboard: "Dashboard",
@@ -732,9 +826,9 @@ export const es = {
 
   // --- Dashboard: page header + actions ---
   feedlot_dash_title: "Dashboard del cliente",
-  feedlot_action_export: "↓ Exportar",
+  feedlot_action_export: "Exportar",
   feedlot_action_export_soon: "Exportación disponible próximamente",
-  feedlot_action_analyze: "✦ Pedir análisis",
+  feedlot_action_analyze: "Pedir análisis",
   feedlot_dash_derivation_note:
     "Los valores se derivan de los eventos cargados. Una métrica sin datos suficientes se muestra como «—» con su motivo, nunca como un número inventado.",
 
@@ -848,7 +942,7 @@ export const es = {
   feedlot_asesor_q_recent_moves: "¿Cuáles son los últimos movimientos de la cuenta?",
   feedlot_asesor_q_summary: "Dame un resumen general de la situación del cliente.",
 
-  // --- Prices module (adr-30 reference cattle prices; MarketAccess-gated) ---
+  // --- Prices module (adr-30 reference cattle prices) ---
   feedlot_module_precios_title: "Precios de hacienda",
   feedlot_module_precios_subtitle:
     "Precios de referencia de mercado por fuente y categoría. Son valores externos para métricas y análisis; nunca la moneda de la cuenta, que sigue en ARS con precio histórico.",

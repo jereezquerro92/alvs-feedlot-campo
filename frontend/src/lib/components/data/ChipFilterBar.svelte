@@ -1,11 +1,11 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
 <!--
   A single-select chip row built on the melt/builders RadioGroup — the same
-  headless-builder pattern as ThemeCard's bgPreset selector ([[MELT-UI]]).
+  headless-builder pattern as AppearanceCard's bgPreset selector ([[MELT-UI]]).
   RadioGroup supplies roving-focus and aria-checked; the chips are the
   styled layer on top.
 -->

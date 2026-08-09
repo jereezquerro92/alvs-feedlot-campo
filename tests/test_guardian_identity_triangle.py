@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AGENTS_DIR = ROOT / "agents"
+AGENTS_DIR = ROOT / "docs" / "agents"
 DISPATCH_HOOK = ROOT / ".claude" / "hooks" / "dispatch_guardians.py"
 
 # A guardian def is discovered by shape, never by a hardcoded project name
@@ -48,7 +48,7 @@ def parse_frontmatter(text: str, label: str) -> dict[str, str]:
 
 
 def discover_guardian_defs() -> dict[str, dict[str, str]]:
-    """filename stem -> frontmatter, for every agents/*.md whose
+    """filename stem -> frontmatter, for every docs/agents/*.md whose
     frontmatter description names it a guardian. Generic: no literal
     project-specific guardian name is ever hardcoded here."""
     found: dict[str, dict[str, str]] = {}
@@ -60,35 +60,59 @@ def discover_guardian_defs() -> dict[str, dict[str, str]]:
 
 
 def extract_watchlist_keys() -> list[str]:
-    """Statically pull WATCHLISTS' dict keys via AST — never import the
-    hook module, which may carry PostToolUse side effects."""
+    """Pull the watchlist keys from the `watch:` frontmatter of each agent def.
+
+    That key is the single machine copy of every watchlist (adr-03 rule 8), so
+    it — not the hook — is where the keys live. This also guards the property
+    in the other direction: the hook must NOT declare a WATCHLISTS dict of its
+    own, because a second copy is exactly the drift rule 8 forbids. The hook is
+    still never imported here; it may carry PostToolUse side effects.
+    """
     if not DISPATCH_HOOK.is_file():
         fail(f"missing {DISPATCH_HOOK.relative_to(ROOT)}")
     tree = ast.parse(DISPATCH_HOOK.read_text(encoding="utf-8"), filename=str(DISPATCH_HOOK))
     for node in ast.walk(tree):
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Dict):
-            target_names = [t.id for t in node.targets if isinstance(t, ast.Name)]
-            if "WATCHLISTS" not in target_names:
+            if any(t.id == "WATCHLISTS" for t in node.targets if isinstance(t, ast.Name)):
+                fail(
+                    f"{DISPATCH_HOOK.relative_to(ROOT)} declares a WATCHLISTS dict "
+                    "literal; watchlists live in each agent's `watch:` frontmatter "
+                    "and the hook must only read them (adr-03 rule 8)"
+                )
+
+    keys: list[str] = []
+    for path in sorted(AGENTS_DIR.glob("*.md")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if not lines or lines[0].strip() != "---":
+            continue
+        in_watch = False
+        has_glob = False
+        for line in lines[1:]:
+            if line.strip() == "---":
+                break
+            if line.startswith("watch:"):
+                in_watch = True
                 continue
-            keys: list[str] = []
-            for k in node.value.keys:
-                if isinstance(k, ast.Constant) and isinstance(k.value, str):
-                    keys.append(k.value)
+            if in_watch:
+                if line.strip().startswith("- "):
+                    has_glob = True
                 else:
-                    fail(
-                        "WATCHLISTS has a non-string-literal key; cannot "
-                        "statically verify it via AST"
-                    )
-            return keys
-    fail(f"no WATCHLISTS dict assignment found in {DISPATCH_HOOK.relative_to(ROOT)}")
-    return []  # unreachable — fail() raises
+                    in_watch = False
+        if has_glob:
+            keys.append(path.stem)
+    if not keys:
+        fail(
+            "no agent definition under docs/agents/*.md declares a `watch:` list; "
+            "the dispatch safety net cannot name a single guardian (adr-03 rule 8)"
+        )
+    return keys
 
 
 def test_identity_triangle() -> None:
     guardians = discover_guardian_defs()
     if not guardians:
         fail(
-            "no guardian definition found under agents/*.md — the "
+            "no guardian definition found under docs/agents/*.md — the "
             "discovery rule (frontmatter description containing the word "
             "'guardian') is broken or the harness shipped with zero guardians"
         )
@@ -103,16 +127,16 @@ def test_identity_triangle() -> None:
     for stem, fm in guardians.items():
         name = fm.get("name")
         if not name:
-            fail(f"agents/{stem}.md: frontmatter has no name: field")
+            fail(f"docs/agents/{stem}.md: frontmatter has no name: field")
         names.add(name)
         if name != stem:
             fail(
-                f"agents/{stem}.md: filename stem {stem!r} != frontmatter "
+                f"docs/agents/{stem}.md: filename stem {stem!r} != frontmatter "
                 f"name {name!r}"
             )
         if name not in watchlist_set:
             fail(
-                f"agents/{stem}.md: name {name!r} has no matching key in "
+                f"docs/agents/{stem}.md: name {name!r} has no matching key in "
                 f"WATCHLISTS ({DISPATCH_HOOK.relative_to(ROOT)}) — the "
                 "dispatch hook will never nudge this guardian"
             )
@@ -121,7 +145,7 @@ def test_identity_triangle() -> None:
     if extra:
         fail(
             "WATCHLISTS has key(s) with no matching guardian def under "
-            f"agents/: {sorted(extra)} — the dispatch hook nudges a "
+            f"docs/agents/: {sorted(extra)} — the dispatch hook nudges a "
             "subagent_type that resolves to nothing"
         )
 
@@ -144,10 +168,10 @@ def test_notify_prose_resolves() -> None:
         for target in NOTIFY_LINE.findall(text):
             checked += 1
             if target == stem:
-                fail(f"agents/{stem}.md: notify prose lists itself ({target!r})")
+                fail(f"docs/agents/{stem}.md: notify prose lists itself ({target!r})")
             if target not in stems:
                 fail(
-                    f"agents/{stem}.md: notify prose references {target!r}, "
+                    f"docs/agents/{stem}.md: notify prose references {target!r}, "
                     "which is not an existing guardian filename/frontmatter name"
                 )
     if checked == 0:

@@ -114,7 +114,7 @@ it is rare and requires justification in the dispatch prompt.
 | `medium` | `orch-medium` | sonnet | Standard implementation, refactoring, testing. Default. |
 | `high` | `orch-high` | opus | Complex architecture, multi-file rewrites. Rare; must justify why sonnet is insufficient. |
 
-Definitions at `agents/orch-{low,medium,high}.md` in this repository (exposed via the `.claude/agents/` and `.agents/agents/` links) enforce tool restrictions. Workers CANNOT use tools outside their tier; this is not honor system.
+Definitions at `docs/agents/orch-{low,medium,high}.md` in this repository (exposed via the `.claude/agents/` and `.agents/agents/` links) enforce tool restrictions. Workers CANNOT use tools outside their tier; this is not honor system.
 
 ## The Velocity Loop (default build loop)
 

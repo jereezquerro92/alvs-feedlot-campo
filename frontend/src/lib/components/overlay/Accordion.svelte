@@ -1,5 +1,5 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
@@ -24,13 +24,13 @@
   import type { Snippet } from "svelte";
 
   let {
-    items,
+    items = [],
     multiple = false,
     value = $bindable(undefined),
     content = undefined,
     class: className = undefined,
   }: {
-    items: AccordionItemData[];
+    items?: AccordionItemData[];
     multiple?: boolean;
     value?: string | string[] | undefined;
     /** Rich body per item; falls back to the item's `content` string. */

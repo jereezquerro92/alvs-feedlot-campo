@@ -1,9 +1,11 @@
 ---
 title: DOCKER
 type: reference
-status: active
+category: devops
+use_case: running or changing the local Compose stack
 created: 2026-07-10
-tags: [harness, docker, local]
+modified: 2026-08-07
+tags: [doc, harness, docker, local]
 ---
 
 # DOCKER — local containers
@@ -13,19 +15,19 @@ Local Docker doctrine for this template. Cloud layout stays in [[INFRASTRUCTURE]
 > [!note] Stage now
 > Stage 3 landed: the `backend/` and `frontend/` app trees exist and their services run from this file. Local dev **bind-mounts the source and runs dev servers with hot reload** (see [[#Live reload local dev]]) — code edits reflect with no rebuild. Run `db` alone via its profile when only Postgres is needed.
 
-## Target layout (when apps exist)
+## Layout
 
 ```
-backend/                 Django 6 + DRF — image build context (stage 3)
+backend/                 Django 6 + DRF — image build context
   Dockerfile
-frontend/                Astro 7 SSR — image build context (stage 3)
+frontend/                Astro 7 SSR — image build context
   Dockerfile
-compose.yaml             ONLY local orchestrator (repo root) — exists now
+compose.yaml             ONLY local orchestrator (repo root)
 .env.example             committed local name template
 ```
 
 - **One compose file at the repo root.** No per-app compose as the template default.
-- **Dockerfiles will live next to each app** — same boundary as two ECR images / two Fargate services.
+- **Dockerfiles live next to each app** — same boundary as two ECR images / two Fargate services.
 - Path names **`backend/`** and **`frontend/`** are canonical ([[GLOSSARY]]) even before the directories exist.
 
 ## Services
@@ -46,13 +48,13 @@ docker compose --profile db up -d
 
 # Config check
 docker compose --profile db config --quiet
-# also valid profile names reserved for later:
+# full stack:
 docker compose --profile full config --quiet
 ```
 
 Stop / wipe: `docker compose --profile db down -v`.
 
-When stage 3 lands, the same file grows `backend` / `frontend` services; preferred full stack becomes:
+The preferred full stack:
 
 ```bash
 docker compose --profile full up --build
@@ -67,8 +69,9 @@ docker compose --profile full up --build
 | `migrate --noinput` | schema + the data migrations that fill the catalogs (`FeedType`, `Advisor`, `MarketSource`) |
 | `bootstrap_admin` | the break-glass superuser, when `DJANGO_SUPERUSER_*` are set ([[adr-10-auth]] rule 8) — skipped with a log line when they are not |
 | `seed_demo_operator` | one user in `ai_operators`, so the RBAC gate is exercisable ([[CHATBOT]]) |
+| `seed_router_menu` | the router's `Intent` registry — the chatui menu itself ([[CHATBOT]]). Product content, not demo data, so it carries **no** `--if-debug` and the cloud migrate task runs the same command; the upsert is idempotent and touches only its own rows |
 | `seed_demo_feedlot --if-debug` | the demo domain data: clients, cattle, feed, health events, prices, ledger |
-| `createcachetable` | the database-backed cache table ([[CACHE]] — no cache server, [[adr-06-cache]]) |
+| `createcachetable` | the local `DatabaseCache` table ([[CACHE]] layer 2; cloud uses Valkey — [[adr-06-cache]]) |
 
 Then `uvicorn`. The steps are joined by `&&`, so a failure aborts the boot rather than serving from a half-built database; there is no `|| true` and adding one would hide exactly the failures this chain exists to surface.
 
@@ -87,14 +90,24 @@ Compose is **local only** ([[adr-09-docker-compose]]); production is Fargate + E
 
 | Service | Bind | Command | Reload |
 |---|---|---|---|
-| `frontend` | `./frontend:/app` + anon `/app/node_modules` | `rm -f .astro/dev.json && bun run dev --host 0.0.0.0` | astro HMR |
-| `backend` | `./backend:/app` + anon `/app/.venv` | `uvicorn … --reload` (via `uv run --with watchfiles`) | ASGI reload ([[adr-16-async-mandatory]]) |
+| `frontend` | `./frontend:/app` + anon `/app/node_modules`, `/app/.astro`, `/app/dist` | `rm -f .astro/dev.json && bun run dev --host 0.0.0.0` | astro HMR |
+| `backend` | `./backend:/app` + anon `/app/.venv`, `/app/staticfiles`, `/app/.pytest_cache` | `uvicorn … --reload` (via `uv run --with watchfiles`) | ASGI reload ([[adr-16-async-mandatory]]) |
 
 - The **anonymous volume** on `node_modules` / `.venv` is load-bearing: it keeps the image's installed deps and stops the host tree from masking them. Removing it breaks startup.
+- The other four anon volumes are load-bearing for a second, distinct reason: **every path a container writes but the repo does not track needs one.** Both images drop to a non-root user (`bun`, `appuser`), and under rootless Docker that user maps to a subuid with no write access to the host-owned bind mount — so a path the container must create inside `/app` fails with `EACCES` unless a volume shadows it. `/app/.astro` (astro's generated types) and `/app/staticfiles` (the image's `collectstatic` output, which the bind mount would otherwise hide) each killed a service outright; `/app/dist` is what lets `bun run build` and the smoke suite that reads `dist/server/entry.mjs` run in-container; `/app/.pytest_cache` only silences a warning. Docker seeds a volume's ownership from the image directory it shadows, so each of those directories must **exist in the image, owned by the runtime user** — that is why `frontend/Dockerfile` creates `.astro` explicitly.
 - The **`rm -f .astro/dev.json`** is load-bearing too, and for the mirror-image reason: that file is *inside* the bind mount, so it is written to the host and outlives the container. `astro dev` uses it to record which PID owns port 4321; a container killed by `down` never cleans it up, and the next container resolves that PID inside its own namespace — where an unrelated process may hold the same low number — and refuses to start. Clearing it makes a rebuild deterministic. `astro dev --force`, which astro's own error message suggests, does not prevent the refusal (issue #60).
-- `watchfiles` is pulled dev-only through `uv run --with watchfiles==1.2.0` — pinned in [[REQUIREMENTS]] under local-dev tooling (a used package must be pinned, [[adr-02-initial-stack]]) but excluded from the production image (`uv sync --no-dev`).
+- `watchfiles` is pulled dev-only through `uv run --with watchfiles==1.2.0` — pinned in [[REQUIREMENTS]] under local-dev tooling (a used package must be pinned, [[adr-50-initial-stack]]) but excluded from the production image (`uv sync --no-dev`).
 
 **Still needs a rebuild** (bind-mount covers code, not the image): a dependency change (`bun.lock` / `uv.lock`) or a `Dockerfile` change → `docker compose --profile full up -d --build`. An env change → `up -d` recreates, no rebuild.
+
+**Running the suites against a live stack.** The frontend's is direct — `docker compose exec frontend bun run build && docker compose exec frontend bun test --conditions browser --conditions svelte` (the build first, because `tests/smoke.test.ts` boots `dist/server/entry.mjs`). The backend's needs the **env CI runs it under**, not the dev env compose supplies, because a handful of tests assert what the settings module builds at import time:
+
+```sh
+docker compose exec -e DEBUG=false -e SECRET_KEY=test-only-secret-key -e AUTH_BOOTSTRAP_ALLOWLIST= \
+  backend uv run pytest -m "not cognito_live and not bedrock_live"
+```
+
+Without it, `test_dev_login_absent_when_not_debug` sees the `DevLoginBackend` that `DEBUG=true` already installed in `AUTHENTICATION_BACKENDS`, and the two `test_bootstrap_allowlist` cases see the `dev@example.com:admins` seed compose sets ([[adr-21-bootstrap-allowlist-grant]]). Those three failures are the dev environment being reported accurately — not defects.
 
 **`bun run dev` is not `bun run build`.** The dev server does not catch build-time errors (e.g. a wrong import depth that breaks the production image); the `build` gate stays a separate CI step, not replaced by local hot reload.
 
@@ -103,13 +116,15 @@ Compose is **local only** ([[adr-09-docker-compose]]); production is Fargate + E
 - Copy `.env.example` → `.env` (gitignored). Names must match [[VARIABLES]].
 - Secrets never committed. Frontend will receive only non-secret / `PUBLIC_*` vars later.
 
-## Health (when apps exist)
+## Health
 
 | Service | Probe |
 |---|---|
 | backend | `GET /api/health/` ([[API]]) |
-| frontend | `GET /healthz` (document in app + here) |
+| frontend | `GET /healthz` — liveness only; contract owned by [[FRONTEND]] |
 | db | `pg_isready` (**now**) |
+
+A `healthy` frontend container means the SSR process answers, not that the stack is usable end to end.
 
 ## Local origins
 
@@ -118,8 +133,7 @@ Local dev is **split-origin**: frontend `http://localhost:4321`, backend `http:/
 ## What compose is not
 
 - Not production deploy (Fargate + ECR — [[INFRASTRUCTURE]]).
-- Not Redis ([[CACHE]]).
-- Not a reason to scaffold Django/Astro early — app code is stage 3.
+- Not ElastiCache / Valkey — cloud-only ([[CACHE]], [[INFRASTRUCTURE]]); local layer 2 stays `DatabaseCache`.
 
 ## Verification
 

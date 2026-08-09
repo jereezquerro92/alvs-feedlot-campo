@@ -1,5 +1,5 @@
-/* LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
- * Governed by: [[adr-04-frontend-and-design-system]]
+/* LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+ * Governed by: [[adr-52-frontend-and-design-system]]
  * Docs: [[FRONTEND]]
  * LIVE-DOC:END */
 
@@ -11,3 +11,5 @@ export type { EntityStat } from "./EntityCard.svelte";
 export { default as EntityGrid } from "./EntityGrid.svelte";
 export { default as SummaryCard } from "./SummaryCard.svelte";
 export type { SummaryItem } from "./SummaryCard.svelte";
+export { default as ChoiceList } from "./ChoiceList.svelte";
+export type { ChoiceItem } from "./ChoiceList.svelte";

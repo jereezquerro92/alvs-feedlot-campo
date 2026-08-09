@@ -10,7 +10,7 @@ description: >
 
 # kdx-aws-containers
 
-**Only stack:** ECS **Fargate** + **ECR** for the astro-drf-aws template on **ALVS** (`789650504128`, **us-east-1**). Doctrine: `docs/INFRASTRUCTURE.md`. Precedent: **sroa** on clusters `alvs-dev` / `alvs-prod`.
+**Only stack:** ECS **Fargate** + **ECR** for the astro-drf-aws template on **ALVS** (`789650504128`, **us-east-1**). Doctrine: `docs/constitution/INFRASTRUCTURE.md`. Precedent: **sroa** on clusters `alvs-dev` / `alvs-prod`.
 
 ## Fixed topology (do not invent alternatives)
 
@@ -40,7 +40,7 @@ description: >
 - EKS, ECS on EC2, App Runner, ECS Express Mode, Lambda containers  
 - **NAT gateways** (tasks use public IPs on purpose)  
 - Private-only task subnets for app containers  
-- Redis/ElastiCache sidecars  
+- Unmanaged Redis sidecars; Multi-AZ Valkey without traffic proof (sanctioned: ElastiCache Valkey `cache.t4g.micro` single-node per `docs/CACHE.md`)  
 - Mutable tags, dual-region active-active  
 - Profile/region other than ALVS us-east-1 for this template  
 
@@ -92,7 +92,7 @@ aws ecr create-repository --repository-name alvs/<project>-backend --region us-e
 aws ecr create-repository --repository-name alvs/<project>-frontend --region us-east-1 --profile kodex
 ```
 
-Push only via GHA OIDC (`gha-deploy-<env>`) — long-lived keys forbidden (`docs/INFRASTRUCTURE.md` CI/CD).
+Push only via GHA OIDC (`gha-deploy-<env>`) — long-lived keys forbidden (`docs/constitution/INFRASTRUCTURE.md` CI/CD).
 
 ## ALB path ownership (shared ALB)
 

@@ -1,16 +1,16 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
 <!--
   Fixed, bottom-right, isosceles-triangle nav cycling home/chat/showcase
-  (bdd-11-corner-nav-triangle, #374, mounted globally in Base.astro by
-  #377). Distinct from primitives/HomeTriangle.svelte (#255): top-left,
-  right-angle, single-target. Rounded-corner polygon has no Melt builder
-  (adr-04 r8 last resort) — drawn as an SVG path instead of clip-path.
-  Zero props is a safe default (adr-22 r1/r2): a plain, non-mutating
-  `<a href>` derived from the current route.
+  (#374; previously mounted globally in Base.astro by #377 — global
+  mount removed). Distinct from primitives/HomeTriangle.svelte (#255):
+  top-left, right-angle, single-target. Rounded-corner polygon has no
+  Melt builder (adr-52 r8 last resort) — drawn as an SVG path instead of
+  clip-path. Zero props is a safe default (adr-22 r1/r2): a plain,
+  non-mutating `<a href>` derived from the current route.
 -->
 <script lang="ts">
   import { resolveCurrentFront, nextFront, frontHref, type Front } from "$lib/corner-nav-triangle";
@@ -90,7 +90,7 @@
          C 21.83 22.5 22.5 21.83 22.5 21
          Z"
       fill="var(--color-primary)"
-      style="filter: drop-shadow(0 0.5px 0.75px oklch(0 0 0 / 0.22));"
+      style="filter: drop-shadow(0 0.5px 0.75px var(--corner-nav-shadow));"
     />
     <!-- Volume fillet: a hairline light stroke along the hypotenuse only —
          the lit upper edge that, with the drop shadow below, reads as a
@@ -98,7 +98,7 @@
     <path
       d="M 19.71 5.75 L 5.75 19.71"
       fill="none"
-      stroke="oklch(1 0 0 / 0.35)"
+      stroke="var(--corner-nav-edge)"
       stroke-width="0.5"
       stroke-linecap="round"
     />

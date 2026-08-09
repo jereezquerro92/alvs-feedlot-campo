@@ -1,6 +1,7 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]] · [[adr-53-api-membrane]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
+     API: [[API]]
      LIVE-DOC:END -->
 
 <!--
@@ -16,6 +17,7 @@
   import { Input } from "$lib/components/ui/input";
   import { Button } from "$lib/components/ui/button";
   import { Label } from "$lib/components/ui/label";
+  import { DatePicker } from "$lib/components/form";
   import { readCsrfTokenFromCookie } from "$lib/csrf";
   import { t } from "../../../i18n";
 
@@ -153,23 +155,29 @@
     </select>
   </div>
 
-  <div class="grid grid-cols-2 gap-3">
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
     <div class="flex flex-col gap-1.5">
       <Label for="h-qty">{t("feedlot_form_quantity")}</Label>
       <Input id="h-qty" type="number" min="0" step="0.001" bind:value={quantity} disabled={saving} />
     </div>
     <div class="flex flex-col gap-1.5">
       <Label for="h-date">{t("feedlot_form_date")}</Label>
-      <Input id="h-date" type="date" bind:value={date} disabled={saving} />
+      <DatePicker
+        id="h-date"
+        class="gap-0"
+        bind:value={date}
+        label={t("feedlot_form_date")}
+        placeholder={t("feedlot_form_date_placeholder")}
+        disabled={saving}
+      />
     </div>
+    {#if isLot}
+      <div class="flex flex-col gap-1.5">
+        <Label for="h-head">{t("feedlot_form_head_count_generic")}</Label>
+        <Input id="h-head" type="number" min="1" step="1" bind:value={headCount} disabled={saving} />
+      </div>
+    {/if}
   </div>
-
-  {#if isLot}
-    <div class="flex flex-col gap-1.5">
-      <Label for="h-head">{t("feedlot_form_head_count_generic")}</Label>
-      <Input id="h-head" type="number" min="1" step="1" bind:value={headCount} disabled={saving} />
-    </div>
-  {/if}
 
   <div class="grid grid-cols-2 gap-3">
     <div class="flex flex-col gap-1.5">

@@ -13,7 +13,256 @@ tags: [harness, codemap, generated]
 
 Each heading is a live-doc SSOT; the list is every code file that declares itself governed by it.
 
-## [[adr-02-initial-stack]]
+## [[adr-05-htmx]]
+
+- `backend/apps/users/templates/users/cognito_not_configured.html`
+- `frontend/src/lib/csrf.ts`
+
+## [[adr-06-cache]]
+
+- `backend/config/middleware.py`
+- `backend/config/settings.py`
+- `backend/config/throttling.py`
+
+## [[adr-09-docker-compose]]
+
+- `compose.yaml`
+- `frontend/src/pages/healthz.ts`
+
+## [[adr-10-auth]]
+
+- `backend/apps/assistant/test_assistant_access.py`
+- `backend/apps/router/permissions.py`
+- `backend/apps/users/admin.py`
+- `backend/apps/users/api_urls.py`
+- `backend/apps/users/apps.py`
+- `backend/apps/users/backends.py`
+- `backend/apps/users/checks.py`
+- `backend/apps/users/management/commands/bootstrap_admin.py`
+- `backend/apps/users/models.py`
+- `backend/apps/users/oidc.py`
+- `backend/apps/users/permissions.py`
+- `backend/apps/users/roles.py`
+- `backend/apps/users/serializers.py`
+- `backend/apps/users/services.py`
+- `backend/apps/users/signals.py`
+- `backend/apps/users/test_access_request.py`
+- `backend/apps/users/test_admin_staff_flags.py`
+- `backend/apps/users/test_auth.py`
+- `backend/apps/users/test_bootstrap_admin.py`
+- `backend/apps/users/test_bootstrap_allowlist.py`
+- `backend/apps/users/test_cognito_live.py`
+- `backend/apps/users/test_nav_item_groups.py`
+- `backend/apps/users/test_oidc.py`
+- `backend/apps/users/test_rbac.py`
+- `backend/apps/users/test_roles.py`
+- `backend/apps/users/test_theme.py`
+- `backend/apps/users/tests.py`
+- `backend/apps/users/urls.py`
+- `backend/apps/users/views.py`
+- `frontend/src/lib/auth.ts`
+- `frontend/src/lib/authGate.ts`
+- `frontend/src/lib/csrf.ts`
+- `frontend/src/middleware.ts`
+- `frontend/src/pages/index.astro`
+
+## [[adr-13-m365-graph]]
+
+- `backend/apps/m365/graph.py`
+- `frontend/src/lib/components/feedlot/M365StatusCard.svelte`
+
+## [[adr-15-chatbot-two-tier]]
+
+- `backend/apps/router/admin.py`
+- `backend/apps/router/apps.py`
+- `backend/apps/router/inference.py`
+- `backend/apps/router/management/commands/check_bedrock_connectivity.py`
+- `backend/apps/router/management/commands/purge_router_audit.py`
+- `backend/apps/router/management/commands/route_utterance.py`
+- `backend/apps/router/management/commands/seed_demo_operator.py`
+- `backend/apps/router/management/commands/seed_router_menu.py`
+- `backend/apps/router/menu.py`
+- `backend/apps/router/models.py`
+- `backend/apps/router/permissions.py`
+- `backend/apps/router/rate_abuse.py`
+- `backend/apps/router/serializers.py`
+- `backend/apps/router/test_admin_retention.py`
+- `backend/apps/router/test_bedrock_gate.py`
+- `backend/apps/router/test_inference.py`
+- `backend/apps/router/test_menu.py`
+- `backend/apps/router/test_purge_router_audit.py`
+- `backend/apps/router/test_rate_abuse.py`
+- `backend/apps/router/test_route_utterance.py`
+- `backend/apps/router/test_route_view.py`
+- `backend/apps/router/test_seed_router_menu.py`
+- `backend/apps/router/urls.py`
+- `backend/apps/router/views.py`
+- `frontend/src/lib/chatui-copy.ts`
+- `frontend/src/lib/components/chat/ChatComposer.svelte`
+- `frontend/src/lib/components/chat/ChatMessageList.svelte`
+- `frontend/src/lib/components/chat/ChatUI.svelte`
+- `frontend/src/lib/components/shell/ChatDrawer.svelte`
+- `frontend/src/pages/chatui.astro`
+
+## [[adr-16-async-mandatory]]
+
+- `backend/apps/router/admin.py`
+- `backend/apps/router/apps.py`
+- `backend/apps/router/inference.py`
+- `backend/apps/router/management/commands/check_bedrock_connectivity.py`
+- `backend/apps/router/management/commands/purge_router_audit.py`
+- `backend/apps/router/management/commands/route_utterance.py`
+- `backend/apps/router/management/commands/seed_demo_operator.py`
+- `backend/apps/router/management/commands/seed_router_menu.py`
+- `backend/apps/router/menu.py`
+- `backend/apps/router/models.py`
+- `backend/apps/router/permissions.py`
+- `backend/apps/router/rate_abuse.py`
+- `backend/apps/router/serializers.py`
+- `backend/apps/router/test_admin_retention.py`
+- `backend/apps/router/test_bedrock_gate.py`
+- `backend/apps/router/test_inference.py`
+- `backend/apps/router/test_menu.py`
+- `backend/apps/router/test_purge_router_audit.py`
+- `backend/apps/router/test_rate_abuse.py`
+- `backend/apps/router/test_route_utterance.py`
+- `backend/apps/router/test_route_view.py`
+- `backend/apps/router/test_seed_router_menu.py`
+- `backend/apps/router/urls.py`
+- `backend/apps/router/views.py`
+- `backend/config/asgi.py`
+- `backend/config/settings.py`
+
+## [[adr-20-authorization-lobby]]
+
+- `backend/apps/users/admin.py`
+- `backend/apps/users/models.py`
+- `backend/apps/users/roles.py`
+- `backend/apps/users/serializers.py`
+- `backend/apps/users/test_roles.py`
+- `frontend/src/lib/auth.ts`
+- `frontend/src/lib/authGate.ts`
+- `frontend/src/lib/components/views/LoginLandingView.svelte`
+- `frontend/src/pages/feedlot/[id].astro`
+- `frontend/src/pages/feedlot/[id]/ledger.astro`
+- `frontend/src/pages/feedlot/[id]/load.astro`
+- `frontend/src/pages/feedlot/[id]/outstanding.astro`
+- `frontend/src/pages/feedlot/[id]/schedule.astro`
+- `frontend/src/pages/feedlot/alimentacion.astro`
+- `frontend/src/pages/feedlot/asesor.astro`
+- `frontend/src/pages/feedlot/cuenta.astro`
+- `frontend/src/pages/feedlot/gastos.astro`
+- `frontend/src/pages/feedlot/hacienda.astro`
+- `frontend/src/pages/feedlot/index.astro`
+- `frontend/src/pages/feedlot/mixer.astro`
+- `frontend/src/pages/feedlot/pesajes.astro`
+- `frontend/src/pages/feedlot/precios.astro`
+- `frontend/src/pages/feedlot/racion.astro`
+- `frontend/src/pages/feedlot/sanidad.astro`
+- `frontend/src/pages/feedlot/stocks.astro`
+- `frontend/src/pages/feedlot/usuarios.astro`
+- `frontend/src/pages/index.astro`
+
+## [[adr-22-showcase-ready-components]]
+
+- `frontend/src/lib/components/feedlot/AsesorChat.svelte`
+- `frontend/src/lib/components/feedlot/ClientSwitcher.svelte`
+- `frontend/src/lib/components/feedlot/CostDonut.svelte`
+- `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
+- `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
+- `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
+- `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
+- `frontend/src/lib/components/feedlot/KpiCard.svelte`
+- `frontend/src/lib/components/feedlot/LotBars.svelte`
+- `frontend/src/lib/components/feedlot/M365StatusCard.svelte`
+- `frontend/src/lib/components/feedlot/RecentMovements.svelte`
+- `frontend/src/lib/components/feedlot/WeighingHistory.svelte`
+- `frontend/src/lib/components/shell/ChatDrawer.svelte`
+- `frontend/src/lib/components/views/AsesorModuleView.svelte`
+- `frontend/src/lib/components/views/FeedStockView.svelte`
+- `frontend/src/lib/components/views/FeedlotAccountView.svelte`
+- `frontend/src/lib/components/views/FeedlotClientsView.svelte`
+- `frontend/src/lib/components/views/FeedlotModuleView.svelte`
+- `frontend/src/lib/components/views/GastosModuleView.svelte`
+- `frontend/src/lib/components/views/LoginLandingView.svelte`
+- `frontend/src/lib/components/views/MixerModuleView.svelte`
+- `frontend/src/lib/components/views/PreciosModuleView.svelte`
+- `frontend/src/lib/components/views/RationServeModuleView.svelte`
+- `frontend/src/lib/components/views/UsuariosModuleView.svelte`
+
+## [[adr-25-account-ledger]]
+
+- `frontend/src/lib/components/feedlot/RecentMovements.svelte`
+- `frontend/src/lib/components/views/FeedlotAccountView.svelte`
+
+## [[adr-27-advisors-generative]]
+
+- `backend/apps/assistant/test_assistant_access.py`
+
+## [[adr-29-metrics-derivation]]
+
+- `frontend/src/lib/components/feedlot/CostDonut.svelte`
+- `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
+- `frontend/src/lib/components/feedlot/KpiCard.svelte`
+- `frontend/src/lib/components/feedlot/LotBars.svelte`
+- `frontend/src/lib/components/feedlot/WeighingHistory.svelte`
+
+## [[adr-30-market-prices-connectors]]
+
+- `frontend/src/lib/components/views/PreciosModuleView.svelte`
+- `frontend/src/pages/feedlot/precios.astro`
+
+## [[adr-35-conversational-assistant]]
+
+- `backend/apps/assistant/test_assistant_access.py`
+- `frontend/src/pages/feedlot/asesor.astro`
+
+## [[adr-44-field-operational-roles]]
+
+- `backend/apps/assistant/test_assistant_access.py`
+- `backend/apps/users/admin.py`
+- `backend/apps/users/models.py`
+- `backend/apps/users/roles.py`
+- `backend/apps/users/serializers.py`
+- `backend/apps/users/test_roles.py`
+- `frontend/src/lib/auth.ts`
+- `frontend/src/lib/authGate.ts`
+- `frontend/src/lib/components/views/UsuariosModuleView.svelte`
+- `frontend/src/lib/types/user.ts`
+- `frontend/src/pages/feedlot/[id].astro`
+- `frontend/src/pages/feedlot/[id]/ledger.astro`
+- `frontend/src/pages/feedlot/[id]/load.astro`
+- `frontend/src/pages/feedlot/[id]/outstanding.astro`
+- `frontend/src/pages/feedlot/[id]/schedule.astro`
+- `frontend/src/pages/feedlot/alimentacion.astro`
+- `frontend/src/pages/feedlot/asesor.astro`
+- `frontend/src/pages/feedlot/cuenta.astro`
+- `frontend/src/pages/feedlot/gastos.astro`
+- `frontend/src/pages/feedlot/hacienda.astro`
+- `frontend/src/pages/feedlot/index.astro`
+- `frontend/src/pages/feedlot/mixer.astro`
+- `frontend/src/pages/feedlot/pesajes.astro`
+- `frontend/src/pages/feedlot/precios.astro`
+- `frontend/src/pages/feedlot/racion.astro`
+- `frontend/src/pages/feedlot/sanidad.astro`
+- `frontend/src/pages/feedlot/stocks.astro`
+- `frontend/src/pages/feedlot/usuarios.astro`
+
+## [[adr-45-lot-owner-assistant-access]]
+
+- `backend/apps/users/roles.py`
+
+## [[adr-49-domain-layer-and-growth-by-addition]]
+
+- `frontend/src/lib/components/views/AsesorModuleView.svelte`
+- `frontend/src/lib/components/views/FeedStockView.svelte`
+- `frontend/src/lib/components/views/FeedlotClientsView.svelte`
+- `frontend/src/lib/components/views/FeedlotModuleView.svelte`
+- `frontend/src/lib/components/views/GastosModuleView.svelte`
+- `frontend/src/lib/components/views/MixerModuleView.svelte`
+- `frontend/src/lib/components/views/RationServeModuleView.svelte`
+
+## [[adr-50-initial-stack]]
 
 - `backend/config/asgi.py`
 - `backend/config/middleware.py`
@@ -26,7 +275,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/config/urls.py`
 - `backend/config/urls_verify.py`
 
-## [[adr-03-api-and-backend]]
+## [[adr-51-api-and-backend]]
 
 - `backend/apps/advisors/models.py`
 - `backend/apps/advisors/serializers.py`
@@ -126,7 +375,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/weather/views.py`
 - `backend/config/urls.py`
 
-## [[adr-04-frontend-and-design-system]]
+## [[adr-52-frontend-and-design-system]]
 
 - `frontend/src/i18n/config.ts`
 - `frontend/src/i18n/index.ts`
@@ -135,14 +384,17 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/layouts/Base.astro`
 - `frontend/src/lib/auth.ts`
 - `frontend/src/lib/authGate.ts`
+- `frontend/src/lib/chatui-copy.ts`
 - `frontend/src/lib/components/auth/AuthPanel.svelte`
 - `frontend/src/lib/components/auth/ProfileForm.svelte`
 - `frontend/src/lib/components/auth/SessionBadge.svelte`
+- `frontend/src/lib/components/auth/SessionMenuRow.svelte`
 - `frontend/src/lib/components/auth/index.ts`
 - `frontend/src/lib/components/chat/ChatComposer.svelte`
 - `frontend/src/lib/components/chat/ChatMessageList.svelte`
 - `frontend/src/lib/components/chat/ChatUI.svelte`
 - `frontend/src/lib/components/chat/index.ts`
+- `frontend/src/lib/components/dashboard/ChoiceList.svelte`
 - `frontend/src/lib/components/dashboard/EntityCard.svelte`
 - `frontend/src/lib/components/dashboard/EntityGrid.svelte`
 - `frontend/src/lib/components/dashboard/MetricTile.svelte`
@@ -171,6 +423,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/ExpenseForm.svelte`
 - `frontend/src/lib/components/feedlot/FeedDeliveryForm.svelte`
 - `frontend/src/lib/components/feedlot/FeedingForm.svelte`
+- `frontend/src/lib/components/feedlot/FeedlotFancyNav.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
@@ -212,6 +465,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/form/index.ts`
 - `frontend/src/lib/components/icons/Check.svelte`
 - `frontend/src/lib/components/icons/index.ts`
+- `frontend/src/lib/components/nav/Breadcrumb.svelte`
 - `frontend/src/lib/components/nav/ContextMenu.svelte`
 - `frontend/src/lib/components/nav/DropdownMenu.svelte`
 - `frontend/src/lib/components/nav/Menubar.svelte`
@@ -222,31 +476,58 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/overlay/ConfirmDialog.svelte`
 - `frontend/src/lib/components/overlay/Dialog.svelte`
 - `frontend/src/lib/components/overlay/Drawer.svelte`
+- `frontend/src/lib/components/overlay/FancyDrawer.svelte`
 - `frontend/src/lib/components/overlay/HoverCard.svelte`
 - `frontend/src/lib/components/overlay/Popover.svelte`
 - `frontend/src/lib/components/overlay/ScrollArea.svelte`
+- `frontend/src/lib/components/overlay/SidePanel.svelte`
 - `frontend/src/lib/components/overlay/Tooltip.svelte`
 - `frontend/src/lib/components/overlay/index.ts`
 - `frontend/src/lib/components/primitives/CornerNavTriangle.svelte`
 - `frontend/src/lib/components/primitives/HomeTriangle.svelte`
+- `frontend/src/lib/components/primitives/PageStage.svelte`
+- `frontend/src/lib/components/primitives/titles/PageHeader.svelte`
 - `frontend/src/lib/components/primitives/titles/PageTitle.svelte`
 - `frontend/src/lib/components/primitives/titles/SectionTitle.svelte`
 - `frontend/src/lib/components/primitives/titles/index.ts`
+- `frontend/src/lib/components/shell/ChatDrawer.svelte`
+- `frontend/src/lib/components/shell/NavBadge.svelte`
+- `frontend/src/lib/components/shell/NavBrand.svelte`
+- `frontend/src/lib/components/shell/NavGlyph.svelte`
+- `frontend/src/lib/components/shell/NavItem.svelte`
+- `frontend/src/lib/components/shell/NavLockToggle.svelte`
+- `frontend/src/lib/components/shell/NavPanelTitle.svelte`
+- `frontend/src/lib/components/shell/NavPendingBar.svelte`
+- `frontend/src/lib/components/shell/index.ts`
+- `frontend/src/lib/components/shell/nav-fsm.ts`
+- `frontend/src/lib/components/shell/nav.ts`
+- `frontend/src/lib/components/showcase/AccordionDemo.svelte`
+- `frontend/src/lib/components/showcase/AlertDialogDemo.svelte`
+- `frontend/src/lib/components/showcase/BreadcrumbDemo.svelte`
+- `frontend/src/lib/components/showcase/ButtonsBadgesDemo.svelte`
 - `frontend/src/lib/components/showcase/CalendarDemo.svelte`
+- `frontend/src/lib/components/showcase/ChoiceListDemo.svelte`
 - `frontend/src/lib/components/showcase/CollapsibleDemo.svelte`
+- `frontend/src/lib/components/showcase/ConfirmDialogDemo.svelte`
 - `frontend/src/lib/components/showcase/ContextMenuDemo.svelte`
 - `frontend/src/lib/components/showcase/CornerNavTriangleDemo.svelte`
+- `frontend/src/lib/components/showcase/DialogDemo.svelte`
 - `frontend/src/lib/components/showcase/DrawerDemo.svelte`
 - `frontend/src/lib/components/showcase/DropdownMenuDemo.svelte`
+- `frontend/src/lib/components/showcase/FancyDrawerDemo.svelte`
 - `frontend/src/lib/components/showcase/HomeTriangleDemo.svelte`
 - `frontend/src/lib/components/showcase/HoverCardDemo.svelte`
 - `frontend/src/lib/components/showcase/MenubarDemo.svelte`
+- `frontend/src/lib/components/showcase/PageHeaderDemo.svelte`
 - `frontend/src/lib/components/showcase/PaginationDemo.svelte`
 - `frontend/src/lib/components/showcase/PinInputDemo.svelte`
 - `frontend/src/lib/components/showcase/PopoverDemo.svelte`
+- `frontend/src/lib/components/showcase/ProgressDemo.svelte`
 - `frontend/src/lib/components/showcase/RangeCalendarDemo.svelte`
 - `frontend/src/lib/components/showcase/ScrollAreaDemo.svelte`
+- `frontend/src/lib/components/showcase/SidePanelDemo.svelte`
 - `frontend/src/lib/components/showcase/SliderDemo.svelte`
+- `frontend/src/lib/components/showcase/SlotCopy.svelte`
 - `frontend/src/lib/components/showcase/TableOfContentsDemo.svelte`
 - `frontend/src/lib/components/showcase/TabsDemo.svelte`
 - `frontend/src/lib/components/showcase/TagsInputDemo.svelte`
@@ -254,9 +535,11 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/showcase/ToggleGroupDemo.svelte`
 - `frontend/src/lib/components/showcase/TooltipDemo.svelte`
 - `frontend/src/lib/components/showcase/TreeDemo.svelte`
+- `frontend/src/lib/components/showcase/galleryRegistry.ts`
 - `frontend/src/lib/components/showcase/index.ts`
+- `frontend/src/lib/components/theme/AppearanceCard.svelte`
+- `frontend/src/lib/components/theme/PaletteFields.svelte`
 - `frontend/src/lib/components/theme/QuickThemeToggle.svelte`
-- `frontend/src/lib/components/theme/ThemeCard.svelte`
 - `frontend/src/lib/components/theme/ThemeModeToggle.svelte`
 - `frontend/src/lib/components/theme/index.ts`
 - `frontend/src/lib/components/ui/alert-dialog/alert-dialog-action.svelte`
@@ -330,6 +613,8 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/home-triangle.ts`
 - `frontend/src/lib/optimistic-toggle.ts`
 - `frontend/src/lib/router-client.ts`
+- `frontend/src/lib/ssrFetch.ts`
+- `frontend/src/lib/theme-packs.ts`
 - `frontend/src/lib/theme.ts`
 - `frontend/src/lib/types/user.ts`
 - `frontend/src/lib/typewriter-placeholder.ts`
@@ -358,217 +643,127 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/pages/profile.astro`
 - `frontend/src/pages/showcase/components.astro`
 
-## [[adr-05-htmx]]
+## [[adr-53-api-membrane]]
 
-- `backend/apps/users/templates/users/cognito_not_configured.html`
-- `frontend/src/lib/csrf.ts`
-
-## [[adr-06-cache]]
-
-- `backend/config/middleware.py`
-- `backend/config/settings.py`
-- `backend/config/throttling.py`
-
-## [[adr-09-docker-compose]]
-
-- `compose.yaml`
-
-## [[adr-10-auth]]
-
-- `backend/apps/assistant/test_assistant_access.py`
+- `backend/apps/advisors/models.py`
+- `backend/apps/advisors/serializers.py`
+- `backend/apps/advisors/urls.py`
+- `backend/apps/advisors/views.py`
+- `backend/apps/assets/models.py`
+- `backend/apps/assistant/models.py`
+- `backend/apps/assistant/serializers.py`
+- `backend/apps/assistant/urls.py`
+- `backend/apps/assistant/views.py`
+- `backend/apps/breeding/models.py`
+- `backend/apps/breeding/serializers.py`
+- `backend/apps/breeding/urls.py`
+- `backend/apps/breeding/views.py`
+- `backend/apps/clients/models.py`
+- `backend/apps/clients/serializers.py`
+- `backend/apps/clients/urls.py`
+- `backend/apps/clients/views.py`
+- `backend/apps/crops/models.py`
+- `backend/apps/crops/serializers.py`
+- `backend/apps/crops/urls.py`
+- `backend/apps/crops/views.py`
+- `backend/apps/expenses/models.py`
+- `backend/apps/expenses/serializers.py`
+- `backend/apps/expenses/urls.py`
+- `backend/apps/expenses/views.py`
+- `backend/apps/feed/models.py`
+- `backend/apps/feed/serializers.py`
+- `backend/apps/feed/urls.py`
+- `backend/apps/feed/views.py`
+- `backend/apps/feedyard/models.py`
+- `backend/apps/feedyard/serializers.py`
+- `backend/apps/feedyard/urls.py`
+- `backend/apps/feedyard/views.py`
+- `backend/apps/fx/models.py`
+- `backend/apps/fx/serializers.py`
+- `backend/apps/fx/urls.py`
+- `backend/apps/fx/views.py`
+- `backend/apps/genetics/models.py`
+- `backend/apps/genetics/serializers.py`
+- `backend/apps/genetics/urls.py`
+- `backend/apps/genetics/views.py`
+- `backend/apps/health/urls.py`
+- `backend/apps/health/views.py`
+- `backend/apps/inventory/models.py`
+- `backend/apps/inventory/serializers.py`
+- `backend/apps/inventory/urls.py`
+- `backend/apps/inventory/views.py`
+- `backend/apps/ledger/models.py`
+- `backend/apps/ledger/serializers.py`
+- `backend/apps/ledger/urls.py`
+- `backend/apps/ledger/views.py`
+- `backend/apps/livestock/models.py`
+- `backend/apps/livestock/serializers.py`
+- `backend/apps/livestock/urls.py`
+- `backend/apps/livestock/views.py`
+- `backend/apps/m365/models.py`
+- `backend/apps/m365/urls.py`
+- `backend/apps/m365/views.py`
+- `backend/apps/machinery/models.py`
+- `backend/apps/machinery/serializers.py`
+- `backend/apps/machinery/urls.py`
+- `backend/apps/machinery/views.py`
+- `backend/apps/market/models.py`
+- `backend/apps/market/serializers.py`
+- `backend/apps/market/urls.py`
+- `backend/apps/market/views.py`
+- `backend/apps/metrics/urls.py`
+- `backend/apps/metrics/views.py`
+- `backend/apps/notifications/models.py`
+- `backend/apps/notifications/serializers.py`
+- `backend/apps/notifications/urls.py`
+- `backend/apps/notifications/views.py`
+- `backend/apps/router/models.py`
 - `backend/apps/router/permissions.py`
-- `backend/apps/users/admin.py`
+- `backend/apps/router/serializers.py`
+- `backend/apps/router/urls.py`
+- `backend/apps/router/views.py`
+- `backend/apps/sanitary/models.py`
+- `backend/apps/sanitary/serializers.py`
+- `backend/apps/sanitary/urls.py`
+- `backend/apps/sanitary/views.py`
+- `backend/apps/traceability/models.py`
+- `backend/apps/traceability/serializers.py`
+- `backend/apps/traceability/urls.py`
+- `backend/apps/traceability/views.py`
 - `backend/apps/users/api_urls.py`
-- `backend/apps/users/apps.py`
-- `backend/apps/users/backends.py`
-- `backend/apps/users/checks.py`
-- `backend/apps/users/management/commands/bootstrap_admin.py`
 - `backend/apps/users/models.py`
-- `backend/apps/users/oidc.py`
 - `backend/apps/users/permissions.py`
 - `backend/apps/users/roles.py`
 - `backend/apps/users/serializers.py`
-- `backend/apps/users/services.py`
-- `backend/apps/users/signals.py`
-- `backend/apps/users/test_access_request.py`
-- `backend/apps/users/test_auth.py`
-- `backend/apps/users/test_bootstrap_admin.py`
-- `backend/apps/users/test_bootstrap_allowlist.py`
-- `backend/apps/users/test_cognito_live.py`
-- `backend/apps/users/test_oidc.py`
-- `backend/apps/users/test_rbac.py`
-- `backend/apps/users/test_roles.py`
-- `backend/apps/users/test_theme.py`
-- `backend/apps/users/tests.py`
 - `backend/apps/users/urls.py`
 - `backend/apps/users/views.py`
-- `frontend/src/lib/auth.ts`
-- `frontend/src/lib/authGate.ts`
-- `frontend/src/lib/csrf.ts`
-- `frontend/src/middleware.ts`
-- `frontend/src/pages/index.astro`
-
-## [[adr-13-m365-graph]]
-
-- `backend/apps/m365/graph.py`
-- `frontend/src/lib/components/feedlot/M365StatusCard.svelte`
-
-## [[adr-15-chatbot-two-tier]]
-
-- `backend/apps/router/admin.py`
-- `backend/apps/router/apps.py`
-- `backend/apps/router/inference.py`
-- `backend/apps/router/management/commands/check_bedrock_connectivity.py`
-- `backend/apps/router/management/commands/purge_router_audit.py`
-- `backend/apps/router/management/commands/route_utterance.py`
-- `backend/apps/router/management/commands/seed_demo_operator.py`
-- `backend/apps/router/menu.py`
-- `backend/apps/router/models.py`
-- `backend/apps/router/permissions.py`
-- `backend/apps/router/rate_abuse.py`
-- `backend/apps/router/serializers.py`
-- `backend/apps/router/test_admin_retention.py`
-- `backend/apps/router/test_bedrock_gate.py`
-- `backend/apps/router/test_inference.py`
-- `backend/apps/router/test_menu.py`
-- `backend/apps/router/test_purge_router_audit.py`
-- `backend/apps/router/test_rate_abuse.py`
-- `backend/apps/router/test_route_utterance.py`
-- `backend/apps/router/test_route_view.py`
-- `backend/apps/router/urls.py`
-- `backend/apps/router/views.py`
-- `frontend/src/lib/components/chat/ChatComposer.svelte`
-- `frontend/src/lib/components/chat/ChatMessageList.svelte`
-- `frontend/src/lib/components/chat/ChatUI.svelte`
-- `frontend/src/pages/chatui.astro`
-
-## [[adr-16-async-mandatory]]
-
-- `backend/apps/router/admin.py`
-- `backend/apps/router/apps.py`
-- `backend/apps/router/inference.py`
-- `backend/apps/router/management/commands/check_bedrock_connectivity.py`
-- `backend/apps/router/management/commands/purge_router_audit.py`
-- `backend/apps/router/management/commands/route_utterance.py`
-- `backend/apps/router/management/commands/seed_demo_operator.py`
-- `backend/apps/router/menu.py`
-- `backend/apps/router/models.py`
-- `backend/apps/router/permissions.py`
-- `backend/apps/router/rate_abuse.py`
-- `backend/apps/router/serializers.py`
-- `backend/apps/router/test_admin_retention.py`
-- `backend/apps/router/test_bedrock_gate.py`
-- `backend/apps/router/test_inference.py`
-- `backend/apps/router/test_menu.py`
-- `backend/apps/router/test_purge_router_audit.py`
-- `backend/apps/router/test_rate_abuse.py`
-- `backend/apps/router/test_route_utterance.py`
-- `backend/apps/router/test_route_view.py`
-- `backend/apps/router/urls.py`
-- `backend/apps/router/views.py`
-- `backend/config/asgi.py`
-- `backend/config/settings.py`
-
-## [[adr-20-authorization-lobby]]
-
-- `backend/apps/users/admin.py`
-- `backend/apps/users/models.py`
-- `backend/apps/users/roles.py`
-- `backend/apps/users/serializers.py`
-- `backend/apps/users/test_roles.py`
-- `frontend/src/lib/auth.ts`
-- `frontend/src/lib/authGate.ts`
-- `frontend/src/lib/components/views/LoginLandingView.svelte`
-- `frontend/src/pages/feedlot/[id].astro`
-- `frontend/src/pages/feedlot/[id]/ledger.astro`
-- `frontend/src/pages/feedlot/[id]/load.astro`
-- `frontend/src/pages/feedlot/[id]/outstanding.astro`
-- `frontend/src/pages/feedlot/[id]/schedule.astro`
-- `frontend/src/pages/feedlot/alimentacion.astro`
-- `frontend/src/pages/feedlot/asesor.astro`
-- `frontend/src/pages/feedlot/cuenta.astro`
-- `frontend/src/pages/feedlot/gastos.astro`
-- `frontend/src/pages/feedlot/hacienda.astro`
-- `frontend/src/pages/feedlot/index.astro`
-- `frontend/src/pages/feedlot/mixer.astro`
-- `frontend/src/pages/feedlot/pesajes.astro`
-- `frontend/src/pages/feedlot/precios.astro`
-- `frontend/src/pages/feedlot/racion.astro`
-- `frontend/src/pages/feedlot/sanidad.astro`
-- `frontend/src/pages/feedlot/stocks.astro`
-- `frontend/src/pages/feedlot/usuarios.astro`
-- `frontend/src/pages/index.astro`
-
-## [[adr-22-showcase-ready-components]]
-
+- `backend/apps/weather/models.py`
+- `backend/apps/weather/serializers.py`
+- `backend/apps/weather/urls.py`
+- `backend/apps/weather/views.py`
+- `backend/config/urls.py`
+- `frontend/src/lib/components/auth/ProfileForm.svelte`
 - `frontend/src/lib/components/feedlot/AsesorChat.svelte`
-- `frontend/src/lib/components/feedlot/ClientSwitcher.svelte`
-- `frontend/src/lib/components/feedlot/CostDonut.svelte`
-- `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
-- `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
-- `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
-- `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
-- `frontend/src/lib/components/feedlot/KpiCard.svelte`
-- `frontend/src/lib/components/feedlot/LotBars.svelte`
-- `frontend/src/lib/components/feedlot/M365StatusCard.svelte`
-- `frontend/src/lib/components/feedlot/RecentMovements.svelte`
+- `frontend/src/lib/components/feedlot/ClientForm.svelte`
+- `frontend/src/lib/components/feedlot/DeathForm.svelte`
+- `frontend/src/lib/components/feedlot/EnrollmentForm.svelte`
+- `frontend/src/lib/components/feedlot/ExitForm.svelte`
+- `frontend/src/lib/components/feedlot/ExpenseForm.svelte`
+- `frontend/src/lib/components/feedlot/FeedDeliveryForm.svelte`
+- `frontend/src/lib/components/feedlot/FeedingForm.svelte`
+- `frontend/src/lib/components/feedlot/HealthEventForm.svelte`
+- `frontend/src/lib/components/feedlot/IntakeForm.svelte`
+- `frontend/src/lib/components/feedlot/LoadingOrderForm.svelte`
+- `frontend/src/lib/components/feedlot/PaymentForm.svelte`
+- `frontend/src/lib/components/feedlot/PaymentImputationForm.svelte`
+- `frontend/src/lib/components/feedlot/PenForm.svelte`
+- `frontend/src/lib/components/feedlot/RationForm.svelte`
+- `frontend/src/lib/components/feedlot/RationServeForm.svelte`
+- `frontend/src/lib/components/feedlot/SanitaryPlanForm.svelte`
+- `frontend/src/lib/components/feedlot/WeighingForm.svelte`
 - `frontend/src/lib/components/feedlot/WeighingHistory.svelte`
-- `frontend/src/lib/components/views/AsesorModuleView.svelte`
-- `frontend/src/lib/components/views/FeedStockView.svelte`
-- `frontend/src/lib/components/views/FeedlotAccountView.svelte`
-- `frontend/src/lib/components/views/FeedlotClientsView.svelte`
-- `frontend/src/lib/components/views/FeedlotModuleView.svelte`
-- `frontend/src/lib/components/views/GastosModuleView.svelte`
-- `frontend/src/lib/components/views/LoginLandingView.svelte`
-- `frontend/src/lib/components/views/MixerModuleView.svelte`
-- `frontend/src/lib/components/views/PreciosModuleView.svelte`
-- `frontend/src/lib/components/views/RationServeModuleView.svelte`
-- `frontend/src/lib/components/views/UsuariosModuleView.svelte`
-
-## [[adr-25-account-ledger]]
-
-- `frontend/src/lib/components/feedlot/RecentMovements.svelte`
-- `frontend/src/lib/components/views/FeedlotAccountView.svelte`
-
-## [[adr-27-advisors-generative]]
-
-- `backend/apps/assistant/test_assistant_access.py`
-
-## [[adr-29-metrics-derivation]]
-
-- `frontend/src/lib/components/feedlot/CostDonut.svelte`
-- `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
-- `frontend/src/lib/components/feedlot/KpiCard.svelte`
-- `frontend/src/lib/components/feedlot/LotBars.svelte`
-- `frontend/src/lib/components/feedlot/WeighingHistory.svelte`
-
-## [[adr-30-market-prices-connectors]]
-
-- `frontend/src/lib/components/views/PreciosModuleView.svelte`
-- `frontend/src/pages/feedlot/precios.astro`
-
-## [[adr-35-conversational-assistant]]
-
-- `backend/apps/assistant/test_assistant_access.py`
-- `frontend/src/pages/feedlot/asesor.astro`
-
-## [[adr-44-field-operational-roles]]
-
-- `backend/apps/assistant/test_assistant_access.py`
-- `backend/apps/users/admin.py`
-- `backend/apps/users/models.py`
-- `backend/apps/users/roles.py`
-- `backend/apps/users/serializers.py`
-- `backend/apps/users/test_roles.py`
-- `frontend/src/lib/auth.ts`
-- `frontend/src/lib/authGate.ts`
-- `frontend/src/lib/components/views/UsuariosModuleView.svelte`
-- `frontend/src/lib/types/user.ts`
-- `frontend/src/pages/feedlot/[id].astro`
-- `frontend/src/pages/feedlot/[id]/ledger.astro`
-- `frontend/src/pages/feedlot/[id]/load.astro`
-- `frontend/src/pages/feedlot/[id]/outstanding.astro`
-- `frontend/src/pages/feedlot/[id]/schedule.astro`
+- `frontend/src/lib/router-client.ts`
+- `frontend/src/pages/chatui.astro`
 - `frontend/src/pages/feedlot/alimentacion.astro`
 - `frontend/src/pages/feedlot/asesor.astro`
 - `frontend/src/pages/feedlot/cuenta.astro`
@@ -582,20 +777,9 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/pages/feedlot/sanidad.astro`
 - `frontend/src/pages/feedlot/stocks.astro`
 - `frontend/src/pages/feedlot/usuarios.astro`
-
-## [[adr-45-lot-owner-assistant-access]]
-
-- `backend/apps/users/roles.py`
-
-## [[adr-49-domain-layer-and-growth-by-addition]]
-
-- `frontend/src/lib/components/views/AsesorModuleView.svelte`
-- `frontend/src/lib/components/views/FeedStockView.svelte`
-- `frontend/src/lib/components/views/FeedlotClientsView.svelte`
-- `frontend/src/lib/components/views/FeedlotModuleView.svelte`
-- `frontend/src/lib/components/views/GastosModuleView.svelte`
-- `frontend/src/lib/components/views/MixerModuleView.svelte`
-- `frontend/src/lib/components/views/RationServeModuleView.svelte`
+- `frontend/src/pages/index.astro`
+- `frontend/src/pages/profile.astro`
+- `frontend/src/pages/showcase/components.astro`
 
 ## [[API]]
 
@@ -701,6 +885,44 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/weather/urls.py`
 - `backend/apps/weather/views.py`
 - `backend/config/urls.py`
+- `frontend/src/lib/components/auth/ProfileForm.svelte`
+- `frontend/src/lib/components/feedlot/AsesorChat.svelte`
+- `frontend/src/lib/components/feedlot/ClientForm.svelte`
+- `frontend/src/lib/components/feedlot/DeathForm.svelte`
+- `frontend/src/lib/components/feedlot/EnrollmentForm.svelte`
+- `frontend/src/lib/components/feedlot/ExitForm.svelte`
+- `frontend/src/lib/components/feedlot/ExpenseForm.svelte`
+- `frontend/src/lib/components/feedlot/FeedDeliveryForm.svelte`
+- `frontend/src/lib/components/feedlot/FeedingForm.svelte`
+- `frontend/src/lib/components/feedlot/HealthEventForm.svelte`
+- `frontend/src/lib/components/feedlot/IntakeForm.svelte`
+- `frontend/src/lib/components/feedlot/LoadingOrderForm.svelte`
+- `frontend/src/lib/components/feedlot/PaymentForm.svelte`
+- `frontend/src/lib/components/feedlot/PaymentImputationForm.svelte`
+- `frontend/src/lib/components/feedlot/PenForm.svelte`
+- `frontend/src/lib/components/feedlot/RationForm.svelte`
+- `frontend/src/lib/components/feedlot/RationServeForm.svelte`
+- `frontend/src/lib/components/feedlot/SanitaryPlanForm.svelte`
+- `frontend/src/lib/components/feedlot/WeighingForm.svelte`
+- `frontend/src/lib/components/feedlot/WeighingHistory.svelte`
+- `frontend/src/lib/router-client.ts`
+- `frontend/src/pages/chatui.astro`
+- `frontend/src/pages/feedlot/alimentacion.astro`
+- `frontend/src/pages/feedlot/asesor.astro`
+- `frontend/src/pages/feedlot/cuenta.astro`
+- `frontend/src/pages/feedlot/gastos.astro`
+- `frontend/src/pages/feedlot/hacienda.astro`
+- `frontend/src/pages/feedlot/index.astro`
+- `frontend/src/pages/feedlot/mixer.astro`
+- `frontend/src/pages/feedlot/pesajes.astro`
+- `frontend/src/pages/feedlot/precios.astro`
+- `frontend/src/pages/feedlot/racion.astro`
+- `frontend/src/pages/feedlot/sanidad.astro`
+- `frontend/src/pages/feedlot/stocks.astro`
+- `frontend/src/pages/feedlot/usuarios.astro`
+- `frontend/src/pages/index.astro`
+- `frontend/src/pages/profile.astro`
+- `frontend/src/pages/showcase/components.astro`
 
 ## [[AUTH]]
 
@@ -719,10 +941,12 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/users/services.py`
 - `backend/apps/users/signals.py`
 - `backend/apps/users/test_access_request.py`
+- `backend/apps/users/test_admin_staff_flags.py`
 - `backend/apps/users/test_auth.py`
 - `backend/apps/users/test_bootstrap_admin.py`
 - `backend/apps/users/test_bootstrap_allowlist.py`
 - `backend/apps/users/test_cognito_live.py`
+- `backend/apps/users/test_nav_item_groups.py`
 - `backend/apps/users/test_oidc.py`
 - `backend/apps/users/test_rbac.py`
 - `backend/apps/users/test_roles.py`
@@ -743,6 +967,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/advisors/snapshot.py`
 - `backend/apps/advisors/test_bedrock_gate.py`
 - `backend/apps/advisors/tests/test_advisors.py`
+- `backend/apps/advisors/tests/test_inference.py`
 - `backend/apps/advisors/urls.py`
 - `backend/apps/advisors/views.py`
 - `backend/apps/assets/apps.py`
@@ -755,6 +980,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/assistant/services.py`
 - `backend/apps/assistant/test_assistant.py`
 - `backend/apps/assistant/test_assistant_access.py`
+- `backend/apps/assistant/test_inference.py`
 - `backend/apps/assistant/urls.py`
 - `backend/apps/assistant/views.py`
 - `backend/apps/breeding/admin.py`
@@ -771,6 +997,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/clients/models.py`
 - `backend/apps/clients/serializers.py`
 - `backend/apps/clients/signals.py`
+- `backend/apps/clients/test_account_views.py`
 - `backend/apps/clients/urls.py`
 - `backend/apps/clients/views.py`
 - `backend/apps/crops/admin.py`
@@ -837,6 +1064,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/inventory/views.py`
 - `backend/apps/ledger/admin.py`
 - `backend/apps/ledger/apps.py`
+- `backend/apps/ledger/management/commands/recompute_balances.py`
 - `backend/apps/ledger/models.py`
 - `backend/apps/ledger/serializers.py`
 - `backend/apps/ledger/services.py`
@@ -910,6 +1138,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/router/management/commands/purge_router_audit.py`
 - `backend/apps/router/management/commands/route_utterance.py`
 - `backend/apps/router/management/commands/seed_demo_operator.py`
+- `backend/apps/router/management/commands/seed_router_menu.py`
 - `backend/apps/router/menu.py`
 - `backend/apps/router/models.py`
 - `backend/apps/router/permissions.py`
@@ -923,6 +1152,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/router/test_rate_abuse.py`
 - `backend/apps/router/test_route_utterance.py`
 - `backend/apps/router/test_route_view.py`
+- `backend/apps/router/test_seed_router_menu.py`
 - `backend/apps/router/urls.py`
 - `backend/apps/router/views.py`
 - `backend/apps/sanitary/admin.py`
@@ -956,10 +1186,12 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/users/services.py`
 - `backend/apps/users/signals.py`
 - `backend/apps/users/test_access_request.py`
+- `backend/apps/users/test_admin_staff_flags.py`
 - `backend/apps/users/test_auth.py`
 - `backend/apps/users/test_bootstrap_admin.py`
 - `backend/apps/users/test_bootstrap_allowlist.py`
 - `backend/apps/users/test_cognito_live.py`
+- `backend/apps/users/test_nav_item_groups.py`
 - `backend/apps/users/test_oidc.py`
 - `backend/apps/users/test_rbac.py`
 - `backend/apps/users/test_roles.py`
@@ -1000,6 +1232,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/router/management/commands/purge_router_audit.py`
 - `backend/apps/router/management/commands/route_utterance.py`
 - `backend/apps/router/management/commands/seed_demo_operator.py`
+- `backend/apps/router/management/commands/seed_router_menu.py`
 - `backend/apps/router/menu.py`
 - `backend/apps/router/models.py`
 - `backend/apps/router/permissions.py`
@@ -1013,21 +1246,30 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/router/test_rate_abuse.py`
 - `backend/apps/router/test_route_utterance.py`
 - `backend/apps/router/test_route_view.py`
+- `backend/apps/router/test_seed_router_menu.py`
 - `backend/apps/router/urls.py`
 - `backend/apps/router/views.py`
+- `frontend/src/lib/chatui-copy.ts`
 - `frontend/src/lib/components/chat/ChatComposer.svelte`
 - `frontend/src/lib/components/chat/ChatMessageList.svelte`
 - `frontend/src/lib/components/chat/ChatUI.svelte`
+- `frontend/src/lib/components/shell/ChatDrawer.svelte`
 - `frontend/src/pages/chatui.astro`
+
+## [[COMPONENTIZATION]]
+
+- `frontend/src/lib/components/shell/ChatDrawer.svelte`
 
 ## [[DESIGN-SYSTEM]]
 
 - `frontend/src/lib/components/auth/AuthPanel.svelte`
 - `frontend/src/lib/components/auth/ProfileForm.svelte`
 - `frontend/src/lib/components/auth/SessionBadge.svelte`
+- `frontend/src/lib/components/auth/SessionMenuRow.svelte`
 - `frontend/src/lib/components/chat/ChatComposer.svelte`
 - `frontend/src/lib/components/chat/ChatMessageList.svelte`
 - `frontend/src/lib/components/chat/ChatUI.svelte`
+- `frontend/src/lib/components/dashboard/ChoiceList.svelte`
 - `frontend/src/lib/components/dashboard/EntityCard.svelte`
 - `frontend/src/lib/components/dashboard/EntityGrid.svelte`
 - `frontend/src/lib/components/dashboard/MetricTile.svelte`
@@ -1053,6 +1295,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/ExpenseForm.svelte`
 - `frontend/src/lib/components/feedlot/FeedDeliveryForm.svelte`
 - `frontend/src/lib/components/feedlot/FeedingForm.svelte`
+- `frontend/src/lib/components/feedlot/FeedlotFancyNav.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
@@ -1091,6 +1334,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/form/TagsInput.svelte`
 - `frontend/src/lib/components/form/ToggleGroup.svelte`
 - `frontend/src/lib/components/icons/Check.svelte`
+- `frontend/src/lib/components/nav/Breadcrumb.svelte`
 - `frontend/src/lib/components/nav/ContextMenu.svelte`
 - `frontend/src/lib/components/nav/DropdownMenu.svelte`
 - `frontend/src/lib/components/nav/Menubar.svelte`
@@ -1100,29 +1344,53 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/overlay/ConfirmDialog.svelte`
 - `frontend/src/lib/components/overlay/Dialog.svelte`
 - `frontend/src/lib/components/overlay/Drawer.svelte`
+- `frontend/src/lib/components/overlay/FancyDrawer.svelte`
 - `frontend/src/lib/components/overlay/HoverCard.svelte`
 - `frontend/src/lib/components/overlay/Popover.svelte`
 - `frontend/src/lib/components/overlay/ScrollArea.svelte`
+- `frontend/src/lib/components/overlay/SidePanel.svelte`
 - `frontend/src/lib/components/overlay/Tooltip.svelte`
 - `frontend/src/lib/components/primitives/CornerNavTriangle.svelte`
 - `frontend/src/lib/components/primitives/HomeTriangle.svelte`
+- `frontend/src/lib/components/primitives/PageStage.svelte`
+- `frontend/src/lib/components/primitives/titles/PageHeader.svelte`
 - `frontend/src/lib/components/primitives/titles/PageTitle.svelte`
 - `frontend/src/lib/components/primitives/titles/SectionTitle.svelte`
+- `frontend/src/lib/components/shell/ChatDrawer.svelte`
+- `frontend/src/lib/components/shell/NavBadge.svelte`
+- `frontend/src/lib/components/shell/NavBrand.svelte`
+- `frontend/src/lib/components/shell/NavGlyph.svelte`
+- `frontend/src/lib/components/shell/NavItem.svelte`
+- `frontend/src/lib/components/shell/NavLockToggle.svelte`
+- `frontend/src/lib/components/shell/NavPanelTitle.svelte`
+- `frontend/src/lib/components/shell/NavPendingBar.svelte`
+- `frontend/src/lib/components/showcase/AccordionDemo.svelte`
+- `frontend/src/lib/components/showcase/AlertDialogDemo.svelte`
+- `frontend/src/lib/components/showcase/BreadcrumbDemo.svelte`
+- `frontend/src/lib/components/showcase/ButtonsBadgesDemo.svelte`
 - `frontend/src/lib/components/showcase/CalendarDemo.svelte`
+- `frontend/src/lib/components/showcase/ChoiceListDemo.svelte`
 - `frontend/src/lib/components/showcase/CollapsibleDemo.svelte`
+- `frontend/src/lib/components/showcase/ConfirmDialogDemo.svelte`
 - `frontend/src/lib/components/showcase/ContextMenuDemo.svelte`
 - `frontend/src/lib/components/showcase/CornerNavTriangleDemo.svelte`
+- `frontend/src/lib/components/showcase/DialogDemo.svelte`
 - `frontend/src/lib/components/showcase/DrawerDemo.svelte`
 - `frontend/src/lib/components/showcase/DropdownMenuDemo.svelte`
+- `frontend/src/lib/components/showcase/FancyDrawerDemo.svelte`
 - `frontend/src/lib/components/showcase/HomeTriangleDemo.svelte`
 - `frontend/src/lib/components/showcase/HoverCardDemo.svelte`
 - `frontend/src/lib/components/showcase/MenubarDemo.svelte`
+- `frontend/src/lib/components/showcase/PageHeaderDemo.svelte`
 - `frontend/src/lib/components/showcase/PaginationDemo.svelte`
 - `frontend/src/lib/components/showcase/PinInputDemo.svelte`
 - `frontend/src/lib/components/showcase/PopoverDemo.svelte`
+- `frontend/src/lib/components/showcase/ProgressDemo.svelte`
 - `frontend/src/lib/components/showcase/RangeCalendarDemo.svelte`
 - `frontend/src/lib/components/showcase/ScrollAreaDemo.svelte`
+- `frontend/src/lib/components/showcase/SidePanelDemo.svelte`
 - `frontend/src/lib/components/showcase/SliderDemo.svelte`
+- `frontend/src/lib/components/showcase/SlotCopy.svelte`
 - `frontend/src/lib/components/showcase/TableOfContentsDemo.svelte`
 - `frontend/src/lib/components/showcase/TabsDemo.svelte`
 - `frontend/src/lib/components/showcase/TagsInputDemo.svelte`
@@ -1130,8 +1398,9 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/showcase/ToggleGroupDemo.svelte`
 - `frontend/src/lib/components/showcase/TooltipDemo.svelte`
 - `frontend/src/lib/components/showcase/TreeDemo.svelte`
+- `frontend/src/lib/components/theme/AppearanceCard.svelte`
+- `frontend/src/lib/components/theme/PaletteFields.svelte`
 - `frontend/src/lib/components/theme/QuickThemeToggle.svelte`
-- `frontend/src/lib/components/theme/ThemeCard.svelte`
 - `frontend/src/lib/components/theme/ThemeModeToggle.svelte`
 - `frontend/src/lib/components/ui/alert-dialog/alert-dialog-action.svelte`
 - `frontend/src/lib/components/ui/alert-dialog/alert-dialog-cancel.svelte`
@@ -1202,6 +1471,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 ## [[DOCKER]]
 
 - `compose.yaml`
+- `frontend/src/pages/healthz.ts`
 
 ## [[FEEDLOT]]
 
@@ -1225,14 +1495,17 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/layouts/Base.astro`
 - `frontend/src/lib/auth.ts`
 - `frontend/src/lib/authGate.ts`
+- `frontend/src/lib/chatui-copy.ts`
 - `frontend/src/lib/components/auth/AuthPanel.svelte`
 - `frontend/src/lib/components/auth/ProfileForm.svelte`
 - `frontend/src/lib/components/auth/SessionBadge.svelte`
+- `frontend/src/lib/components/auth/SessionMenuRow.svelte`
 - `frontend/src/lib/components/auth/index.ts`
 - `frontend/src/lib/components/chat/ChatComposer.svelte`
 - `frontend/src/lib/components/chat/ChatMessageList.svelte`
 - `frontend/src/lib/components/chat/ChatUI.svelte`
 - `frontend/src/lib/components/chat/index.ts`
+- `frontend/src/lib/components/dashboard/ChoiceList.svelte`
 - `frontend/src/lib/components/dashboard/EntityCard.svelte`
 - `frontend/src/lib/components/dashboard/EntityGrid.svelte`
 - `frontend/src/lib/components/dashboard/MetricTile.svelte`
@@ -1261,6 +1534,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/ExpenseForm.svelte`
 - `frontend/src/lib/components/feedlot/FeedDeliveryForm.svelte`
 - `frontend/src/lib/components/feedlot/FeedingForm.svelte`
+- `frontend/src/lib/components/feedlot/FeedlotFancyNav.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
@@ -1302,6 +1576,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/form/index.ts`
 - `frontend/src/lib/components/icons/Check.svelte`
 - `frontend/src/lib/components/icons/index.ts`
+- `frontend/src/lib/components/nav/Breadcrumb.svelte`
 - `frontend/src/lib/components/nav/ContextMenu.svelte`
 - `frontend/src/lib/components/nav/DropdownMenu.svelte`
 - `frontend/src/lib/components/nav/Menubar.svelte`
@@ -1312,31 +1587,58 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/overlay/ConfirmDialog.svelte`
 - `frontend/src/lib/components/overlay/Dialog.svelte`
 - `frontend/src/lib/components/overlay/Drawer.svelte`
+- `frontend/src/lib/components/overlay/FancyDrawer.svelte`
 - `frontend/src/lib/components/overlay/HoverCard.svelte`
 - `frontend/src/lib/components/overlay/Popover.svelte`
 - `frontend/src/lib/components/overlay/ScrollArea.svelte`
+- `frontend/src/lib/components/overlay/SidePanel.svelte`
 - `frontend/src/lib/components/overlay/Tooltip.svelte`
 - `frontend/src/lib/components/overlay/index.ts`
 - `frontend/src/lib/components/primitives/CornerNavTriangle.svelte`
 - `frontend/src/lib/components/primitives/HomeTriangle.svelte`
+- `frontend/src/lib/components/primitives/PageStage.svelte`
+- `frontend/src/lib/components/primitives/titles/PageHeader.svelte`
 - `frontend/src/lib/components/primitives/titles/PageTitle.svelte`
 - `frontend/src/lib/components/primitives/titles/SectionTitle.svelte`
 - `frontend/src/lib/components/primitives/titles/index.ts`
+- `frontend/src/lib/components/shell/ChatDrawer.svelte`
+- `frontend/src/lib/components/shell/NavBadge.svelte`
+- `frontend/src/lib/components/shell/NavBrand.svelte`
+- `frontend/src/lib/components/shell/NavGlyph.svelte`
+- `frontend/src/lib/components/shell/NavItem.svelte`
+- `frontend/src/lib/components/shell/NavLockToggle.svelte`
+- `frontend/src/lib/components/shell/NavPanelTitle.svelte`
+- `frontend/src/lib/components/shell/NavPendingBar.svelte`
+- `frontend/src/lib/components/shell/index.ts`
+- `frontend/src/lib/components/shell/nav-fsm.ts`
+- `frontend/src/lib/components/shell/nav.ts`
+- `frontend/src/lib/components/showcase/AccordionDemo.svelte`
+- `frontend/src/lib/components/showcase/AlertDialogDemo.svelte`
+- `frontend/src/lib/components/showcase/BreadcrumbDemo.svelte`
+- `frontend/src/lib/components/showcase/ButtonsBadgesDemo.svelte`
 - `frontend/src/lib/components/showcase/CalendarDemo.svelte`
+- `frontend/src/lib/components/showcase/ChoiceListDemo.svelte`
 - `frontend/src/lib/components/showcase/CollapsibleDemo.svelte`
+- `frontend/src/lib/components/showcase/ConfirmDialogDemo.svelte`
 - `frontend/src/lib/components/showcase/ContextMenuDemo.svelte`
 - `frontend/src/lib/components/showcase/CornerNavTriangleDemo.svelte`
+- `frontend/src/lib/components/showcase/DialogDemo.svelte`
 - `frontend/src/lib/components/showcase/DrawerDemo.svelte`
 - `frontend/src/lib/components/showcase/DropdownMenuDemo.svelte`
+- `frontend/src/lib/components/showcase/FancyDrawerDemo.svelte`
 - `frontend/src/lib/components/showcase/HomeTriangleDemo.svelte`
 - `frontend/src/lib/components/showcase/HoverCardDemo.svelte`
 - `frontend/src/lib/components/showcase/MenubarDemo.svelte`
+- `frontend/src/lib/components/showcase/PageHeaderDemo.svelte`
 - `frontend/src/lib/components/showcase/PaginationDemo.svelte`
 - `frontend/src/lib/components/showcase/PinInputDemo.svelte`
 - `frontend/src/lib/components/showcase/PopoverDemo.svelte`
+- `frontend/src/lib/components/showcase/ProgressDemo.svelte`
 - `frontend/src/lib/components/showcase/RangeCalendarDemo.svelte`
 - `frontend/src/lib/components/showcase/ScrollAreaDemo.svelte`
+- `frontend/src/lib/components/showcase/SidePanelDemo.svelte`
 - `frontend/src/lib/components/showcase/SliderDemo.svelte`
+- `frontend/src/lib/components/showcase/SlotCopy.svelte`
 - `frontend/src/lib/components/showcase/TableOfContentsDemo.svelte`
 - `frontend/src/lib/components/showcase/TabsDemo.svelte`
 - `frontend/src/lib/components/showcase/TagsInputDemo.svelte`
@@ -1344,9 +1646,11 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/showcase/ToggleGroupDemo.svelte`
 - `frontend/src/lib/components/showcase/TooltipDemo.svelte`
 - `frontend/src/lib/components/showcase/TreeDemo.svelte`
+- `frontend/src/lib/components/showcase/galleryRegistry.ts`
 - `frontend/src/lib/components/showcase/index.ts`
+- `frontend/src/lib/components/theme/AppearanceCard.svelte`
+- `frontend/src/lib/components/theme/PaletteFields.svelte`
 - `frontend/src/lib/components/theme/QuickThemeToggle.svelte`
-- `frontend/src/lib/components/theme/ThemeCard.svelte`
 - `frontend/src/lib/components/theme/ThemeModeToggle.svelte`
 - `frontend/src/lib/components/theme/index.ts`
 - `frontend/src/lib/components/ui/alert-dialog/alert-dialog-action.svelte`
@@ -1420,6 +1724,8 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/home-triangle.ts`
 - `frontend/src/lib/optimistic-toggle.ts`
 - `frontend/src/lib/router-client.ts`
+- `frontend/src/lib/ssrFetch.ts`
+- `frontend/src/lib/theme-packs.ts`
 - `frontend/src/lib/theme.ts`
 - `frontend/src/lib/types/user.ts`
 - `frontend/src/lib/typewriter-placeholder.ts`
@@ -1459,7 +1765,6 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 
 ## [[MELT-UI]]
 
-- `frontend/src/lib/components/theme/ThemeCard.svelte`
 - `frontend/src/lib/components/theme/ThemeModeToggle.svelte`
 - `frontend/src/lib/theme.ts`
 

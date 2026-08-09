@@ -1,5 +1,5 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
@@ -11,10 +11,12 @@
   derived — it computes no metric ([[adr-29-metrics-derivation]] rule 1).
 -->
 <script lang="ts">
+  import { t } from "../../../i18n";
+
   let {
     points = [],
     height = 72,
-    emptyLabel = "Sin datos para graficar",
+    emptyLabel = t("feedlot_no_chart"),
     ariaLabel = "",
   }: {
     /** Ordered series; each `value` string|number, optional `label`. */

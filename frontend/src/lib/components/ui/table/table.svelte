@@ -1,5 +1,5 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
@@ -11,7 +11,7 @@
 </script>
 
 <div class="relative w-full overflow-x-auto">
-  <table class={cn("w-full table-fixed caption-bottom text-sm", className)} {...rest}>
+  <table class={cn("w-full caption-bottom text-sm", className)} {...rest}>
     {@render children?.()}
   </table>
 </div>

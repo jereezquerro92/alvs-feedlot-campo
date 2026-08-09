@@ -1,5 +1,5 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]] · [[adr-22-showcase-ready-components]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]] · [[adr-22-showcase-ready-components]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
@@ -47,7 +47,6 @@
     advisors: `/feedlot/asesor${q}`,
     users: "/feedlot/usuarios",
     prices: "/feedlot/precios",
-    showcase: "/showcase/components/",
   } as Record<string, string>);
 
   type Item = { key: string; label: string; icon: string; badge?: string };
@@ -84,7 +83,6 @@
       title: t("feedlot_nav_section_reference"),
       items: [
         { key: "prices", label: t("feedlot_nav_prices"), icon: "tag" },
-        { key: "showcase", label: t("nav_showcase"), icon: "grid" },
       ] as Item[],
     },
   ]);

@@ -1,7 +1,8 @@
 ---
-/* LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
- * Governed by: [[adr-04-frontend-and-design-system]] · [[adr-44-field-operational-roles]] · [[adr-20-authorization-lobby]] · [[adr-35-conversational-assistant]]
+/* LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+ * Governed by: [[adr-52-frontend-and-design-system]] · [[adr-44-field-operational-roles]] · [[adr-20-authorization-lobby]] · [[adr-35-conversational-assistant]] · [[adr-53-api-membrane]]
  * Docs: [[FRONTEND]]
+ * API: [[API]]
  * LIVE-DOC:END */
 import Base from "../../layouts/Base.astro";
 import { AsesorModuleView } from "$lib/components/views";
@@ -10,6 +11,7 @@ import { hasRole, isPortalSession } from "$lib/auth";
 import { requireRole, requireClientScope, portalLanding } from "$lib/authGate";
 import { t } from "../../i18n";
 import type { Me } from "$lib/types/user";
+import { ssrFetch } from "$lib/ssrFetch";
 
 const backendApiUrl = process.env.BACKEND_API_URL ?? "http://localhost:8000";
 const publicBackendUrl = process.env.PUBLIC_BACKEND_URL ?? "http://localhost:8000";
@@ -20,7 +22,7 @@ const headers: Record<string, string> = cookie ? { cookie } : {};
 let me: Me | null = null;
 if (cookie) {
   try {
-    const res = await fetch(`${backendApiUrl}/api/me/`, { headers });
+    const res = await ssrFetch(`${backendApiUrl}/api/me/`, { headers });
     if (res.ok) me = (await res.json()) as Me;
   } catch (err) {
     console.error("SSR /api/me/ failed:", err);
@@ -32,7 +34,7 @@ if (redirect) return Astro.redirect(redirect);
 
 async function getJson(path: string): Promise<any> {
   try {
-    const res = await fetch(`${backendApiUrl}${path}`, { headers });
+    const res = await ssrFetch(`${backendApiUrl}${path}`, { headers });
     if (!res.ok) return null;
     return await res.json();
   } catch (err) {
@@ -68,10 +70,12 @@ if (isPortalSession(me)) {
   }
 } else {
   // Staff: the full roster feeds the switcher; the requested client is fetched.
-  clients = asArray(await getJson(`/api/clients/`));
-  if (clientParam) {
-    currentClient = await getJson(`/api/clients/${clientParam}/`);
-  }
+  const [clientsData, clientData] = await Promise.all([
+    getJson(`/api/clients/`),
+    clientParam ? getJson(`/api/clients/${clientParam}/`) : Promise.resolve(null),
+  ]);
+  clients = asArray(clientsData);
+  currentClient = clientData;
 }
 
 const pending = me !== null && !hasRole(me);
@@ -79,7 +83,7 @@ const pending = me !== null && !hasRole(me);
 Astro.response.headers.set("Cache-Control", "no-store");
 ---
 
-<Base title={t("feedlot_module_asesor_title")}>
+<Base title={t("feedlot_module_asesor_title")} me={me}>
   <AsesorModuleView
     client:load
     clients={clients}

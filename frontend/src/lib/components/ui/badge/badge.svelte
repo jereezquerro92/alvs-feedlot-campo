@@ -1,5 +1,5 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
@@ -7,7 +7,7 @@
   export const badgeVariants = {
     default: "border-transparent bg-primary text-primary-foreground shadow",
     secondary: "border-transparent bg-secondary text-secondary-foreground",
-    destructive: "border-transparent bg-destructive text-white shadow",
+    destructive: "border-transparent bg-destructive text-destructive-foreground shadow",
     outline: "text-foreground",
     success: "border-transparent bg-success text-success-foreground shadow",
     warning: "border-transparent bg-warning text-warning-foreground shadow",

@@ -1,4 +1,4 @@
-"""LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
+"""LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
 Docs: [[BACKEND]]
 LIVE-DOC:END"""
 
@@ -7,6 +7,7 @@ LIVE-DOC:END"""
 from decimal import Decimal
 
 import pytest
+from django.core.exceptions import ValidationError
 
 from apps.clients.models import Client
 from apps.feed.models import FeedingEvent, FeedStockMovement, FeedType, OwnerKind
@@ -81,3 +82,128 @@ def test_feeding_requires_exactly_one_target():
     assert not FeedingEventSerializer(data={**base, "animal": animal.id, "lot": lot.id}).is_valid()
     # Exactly one target set.
     assert FeedingEventSerializer(data={**base, "lot": lot.id}).is_valid()
+
+
+def test_client_stock_shortfall_splits_and_charges_remainder():
+    """adr-25 rule 5: available from client (uncharged), remainder own + debit."""
+    client, feed, lot = _fixtures()
+    register_delivery(client=client, feed_type=feed, quantity="300", date="2026-07-20")
+    feeding = register_feeding(
+        client=client, feed_type=feed, quantity="1000", unit_price="100",
+        origin=FeedingEvent.Origin.CLIENT_STOCK, date="2026-07-21", lot=lot,
+    )
+
+    assert feeding.origin == FeedingEvent.Origin.CLIENT_STOCK
+    assert feeding.quantity == Decimal("1000")
+
+    client_outs = FeedStockMovement.objects.filter(
+        owner_kind=OwnerKind.CLIENT, direction="out", source_id=feeding.id,
+    )
+    own_outs = FeedStockMovement.objects.filter(
+        owner_kind=OwnerKind.OWN, direction="out", source_id=feeding.id,
+    )
+    assert client_outs.count() == 1
+    assert client_outs.get().quantity == Decimal("300.00")
+    assert own_outs.count() == 1
+    assert own_outs.get().quantity == Decimal("700.00")
+
+    entries = LedgerEntry.objects.filter(account=client.account)
+    assert entries.count() == 1
+    entry = entries.get()
+    assert entry.direction == Direction.DEBIT
+    assert entry.quantity == Decimal("700.00")
+    assert entry.amount == Decimal("70000.00")
+    assert entry.source_kind == "feeding_event"
+    assert entry.source_id == feeding.id
+
+    assert stock_balance(feed_type=feed, owner_kind=OwnerKind.CLIENT, client=client) == Decimal("0.00")
+    assert stock_balance(feed_type=feed, owner_kind=OwnerKind.OWN) == Decimal("-700.00")
+
+
+def test_client_stock_exact_balance_no_charge():
+    """When quantity equals available client stock: one client OUT, no debit."""
+    client, feed, lot = _fixtures()
+    register_delivery(client=client, feed_type=feed, quantity="1000", date="2026-07-20")
+    feeding = register_feeding(
+        client=client, feed_type=feed, quantity="1000", unit_price="100",
+        origin=FeedingEvent.Origin.CLIENT_STOCK, date="2026-07-21", lot=lot,
+    )
+
+    assert FeedStockMovement.objects.filter(owner_kind=OwnerKind.CLIENT, direction="out").count() == 1
+    assert FeedStockMovement.objects.filter(owner_kind=OwnerKind.OWN, direction="out").count() == 0
+    assert LedgerEntry.objects.filter(account=client.account).count() == 0
+    assert stock_balance(feed_type=feed, owner_kind=OwnerKind.CLIENT, client=client) == Decimal("0.00")
+    assert feeding.origin == FeedingEvent.Origin.CLIENT_STOCK
+
+
+def test_client_stock_zero_available_full_charge_from_own():
+    """No client delivery: full quantity from own stock + debit; no client OUT."""
+    client, feed, lot = _fixtures()
+    feeding = register_feeding(
+        client=client, feed_type=feed, quantity="1000", unit_price="100",
+        origin=FeedingEvent.Origin.CLIENT_STOCK, date="2026-07-21", lot=lot,
+    )
+
+    assert feeding.origin == FeedingEvent.Origin.CLIENT_STOCK
+    assert FeedStockMovement.objects.filter(owner_kind=OwnerKind.CLIENT, direction="out").count() == 0
+    own_outs = FeedStockMovement.objects.filter(owner_kind=OwnerKind.OWN, direction="out")
+    assert own_outs.count() == 1
+    assert own_outs.get().quantity == Decimal("1000.00")
+
+    entry = LedgerEntry.objects.get(account=client.account)
+    assert entry.quantity == Decimal("1000.00")
+    assert entry.amount == Decimal("100000.00")
+    assert entry.source_id == feeding.id
+    assert stock_balance(feed_type=feed, owner_kind=OwnerKind.OWN) == Decimal("-1000.00")
+
+
+@pytest.mark.parametrize("quantity", ["0", "-10"])
+def test_register_delivery_rejects_non_positive_quantity(quantity):
+    client, feed, _ = _fixtures()
+    with pytest.raises(ValidationError):
+        register_delivery(client=client, feed_type=feed, quantity=quantity, date="2026-07-20")
+    assert FeedStockMovement.objects.count() == 0
+
+
+@pytest.mark.parametrize("quantity", ["0", "-10"])
+def test_register_feeding_rejects_non_positive_quantity(quantity):
+    client, feed, lot = _fixtures()
+    with pytest.raises(ValidationError):
+        register_feeding(
+            client=client, feed_type=feed, quantity=quantity, unit_price="285",
+            origin=FeedingEvent.Origin.OWN_STOCK, date="2026-07-21", lot=lot,
+        )
+    assert FeedingEvent.objects.count() == 0
+    assert LedgerEntry.objects.filter(account=client.account).count() == 0
+
+
+def test_register_feeding_rejects_negative_unit_price():
+    client, feed, lot = _fixtures()
+    with pytest.raises(ValidationError):
+        register_feeding(
+            client=client, feed_type=feed, quantity="100", unit_price="-1",
+            origin=FeedingEvent.Origin.OWN_STOCK, date="2026-07-21", lot=lot,
+        )
+    assert FeedingEvent.objects.count() == 0
+    assert LedgerEntry.objects.filter(account=client.account).count() == 0
+
+
+def test_register_feeding_rejects_inactive_target():
+    client, feed, lot = _fixtures()
+    lot.status = "closed"
+    lot.save()
+    with pytest.raises(ValidationError, match="inactive"):
+        register_feeding(
+            client=client, feed_type=feed, quantity="100", unit_price="285",
+            origin=FeedingEvent.Origin.OWN_STOCK, date="2026-07-21", lot=lot,
+        )
+
+
+def test_register_feeding_rejects_wrong_client_target():
+    client, feed, lot = _fixtures()
+    other_client = Client.objects.create(name="Client B", tax_id="30-77777777-7")
+    with pytest.raises(ValidationError, match="belong"):
+        register_feeding(
+            client=other_client, feed_type=feed, quantity="100", unit_price="285",
+            origin=FeedingEvent.Origin.OWN_STOCK, date="2026-07-21", lot=lot,
+        )

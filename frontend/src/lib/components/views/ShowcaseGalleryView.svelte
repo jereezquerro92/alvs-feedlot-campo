@@ -1,15 +1,13 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
 <script lang="ts">
-  import { Button } from "$lib/components/ui/button";
-  import { Badge } from "$lib/components/ui/badge";
   import * as Alert from "$lib/components/ui/alert";
   import { Separator } from "$lib/components/ui/separator";
   import { SectionTitle } from "$lib/components/primitives/titles";
-  import { NumericValue, StatusBadge } from "$lib/components/data";
+  import { NumericValue } from "$lib/components/data";
   import { EntityGrid, EntityCard, SummaryCard, type EntityStat, type SummaryItem } from "$lib/components/dashboard";
 
   type GalleryCopy = {
@@ -19,6 +17,8 @@
     recoBody: string;
     typography: string;
     typographyNote: string;
+    pageHeader: string;
+    pageHeaderSubtitle: string;
     scaleH1: string;
     scaleH2: string;
     scaleH3: string;
@@ -35,6 +35,7 @@
     entityGrid: string;
     summaryCard: string;
     summaryTitle: string;
+    choiceList: string;
     chat: string;
     chatNote: string;
     form: string;
@@ -55,6 +56,7 @@
     dropdownMenu: string;
     contextMenu: string;
     menubar: string;
+    breadcrumb: string;
     tableOfContents: string;
     overlay: string;
     accordion: string;
@@ -63,6 +65,11 @@
     hoverCard: string;
     scrollArea: string;
     drawer: string;
+    fancyDrawer: string;
+    sidePanel: string;
+    alertDialog: string;
+    confirmDialog: string;
+    dialog: string;
     homeTriangle: string;
     cornerNavTriangle: string;
     feedback: string;
@@ -99,6 +106,8 @@
   <section class="flex flex-col gap-3">
     <SectionTitle as="h2">{copy.typography}</SectionTitle>
     <p class="text-sm text-muted-foreground">{copy.typographyNote}</p>
+    <SectionTitle as="h3">{copy.pageHeader}</SectionTitle>
+    <slot name="page-header" />
     <SectionTitle as="h1">{copy.scaleH1}</SectionTitle>
     <SectionTitle as="h2">{copy.scaleH2}</SectionTitle>
     <SectionTitle as="h3">{copy.scaleH3}</SectionTitle>
@@ -108,25 +117,7 @@
 
   <section class="flex flex-col gap-4">
     <SectionTitle as="h2">{copy.buttonsBadges}</SectionTitle>
-    <div class="flex flex-wrap gap-3">
-      <Button>Default</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button variant="destructive">Destructive</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="link" href="/showcase/">Link</Button>
-    </div>
-    <div class="flex flex-wrap gap-3">
-      <Badge>Default</Badge>
-      <Badge variant="secondary">Secondary</Badge>
-      <Badge variant="destructive">Destructive</Badge>
-      <Badge variant="outline">Outline</Badge>
-    </div>
-    <div class="flex flex-wrap gap-3">
-      <StatusBadge status="approved" />
-      <StatusBadge status="pending" />
-      <StatusBadge status="rejected" />
-    </div>
+    <slot name="buttons-badges" />
   </section>
 
   <Separator />
@@ -190,6 +181,11 @@
     <div class="flex flex-col gap-2">
       <SectionTitle as="h3">{copy.summaryCard}</SectionTitle>
       <SummaryCard title={copy.summaryTitle} items={summaryItems} />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <SectionTitle as="h3">{copy.choiceList}</SectionTitle>
+      <slot name="choice-list" />
     </div>
   </section>
 
@@ -280,6 +276,10 @@
       <slot name="menubar" />
     </div>
     <div class="flex flex-col gap-2">
+      <SectionTitle as="h3">{copy.breadcrumb}</SectionTitle>
+      <slot name="breadcrumb" />
+    </div>
+    <div class="flex flex-col gap-2">
       <SectionTitle as="h3">{copy.tableOfContents}</SectionTitle>
       <slot name="table-of-contents" />
     </div>
@@ -299,8 +299,23 @@
 
   <section class="flex flex-col gap-4">
     <SectionTitle as="h2">{copy.overlay}</SectionTitle>
-    <div class="flex flex-wrap gap-3">
-      <slot name="overlay-triggers" />
+    <div class="flex flex-col gap-2">
+      <SectionTitle as="h3">{copy.dialog}</SectionTitle>
+      <div class="flex flex-wrap gap-3">
+        <slot name="dialog" />
+      </div>
+    </div>
+    <div class="flex flex-col gap-2">
+      <SectionTitle as="h3">{copy.alertDialog}</SectionTitle>
+      <div class="flex flex-wrap gap-3">
+        <slot name="alert-dialog" />
+      </div>
+    </div>
+    <div class="flex flex-col gap-2">
+      <SectionTitle as="h3">{copy.confirmDialog}</SectionTitle>
+      <div class="flex flex-wrap gap-3">
+        <slot name="confirm-dialog" />
+      </div>
     </div>
     <div class="flex flex-col gap-2 max-w-xl">
       <SectionTitle as="h3">{copy.accordion}</SectionTitle>
@@ -325,6 +340,14 @@
     <div class="flex flex-col gap-2">
       <SectionTitle as="h3">{copy.drawer}</SectionTitle>
       <slot name="drawer" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <SectionTitle as="h3">{copy.fancyDrawer}</SectionTitle>
+      <slot name="fancy-drawer" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <SectionTitle as="h3">{copy.sidePanel}</SectionTitle>
+      <slot name="side-panel" />
     </div>
     <div class="flex flex-col gap-2">
       <SectionTitle as="h3">{copy.homeTriangle}</SectionTitle>

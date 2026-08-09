@@ -4,13 +4,15 @@
 One prose-only PostToolUse hook, formerly two (dispatch_guardians.py and
 adr_reminder.py, merged for the nudge-dedup issue). It does two jobs in a
 single output block:
-  - maps every written file to the guardian agents watching it (agents/*.md)
+  - maps every written file to the guardian agents watching it (docs/agents/*.md)
     via WATCHLISTS and nudges a dispatch to verify the change;
   - names the ADR(s) to review when a governance-sensitive file is touched
     via RULES — wikilinks and a one-line "why review" only, never rule
     restatement (adr-00 rule 1).
-WATCHLISTS mirrors the Watchlist section of each agent file — keep them in
-sync (adr-11 rule 5: exactly two places, identical in coverage).
+WATCHLISTS is READ from the `watch:` frontmatter key of each agent definition,
+never declared here: that key is the single machine copy of every watchlist
+(adr-03 rule 8), shared with docs/hooks/guardian-dispatch. A watched surface
+enters or leaves a watchlist by editing the guardian's own file, nowhere else.
 
 Both jobs dedupe per session-scoped batch: each guardian/ADR is named once
 per session, not once per file, via a gitignored seen-set at
@@ -24,44 +26,49 @@ import os
 import sys
 from pathlib import Path
 
-WATCHLISTS = {
-    "astro-drf-aws-prd": (
-        "docs/PRD.md",
-        "AGENTS.md",
-        "CLAUDE.md",
-        "README.md",
-        ".github/workflows/*",
-    ),
-    "astro-drf-aws-adr": (
-        "agents/*",
-        ".claude/rules/*",
-        "docs/adrs/*",
-        "docs/obsolete/*",
-        ".github/workflows/*",
-        "compose.yaml",
-        "docs/REQUIREMENTS.md",
-        "docs/GLOSSARY.md",
-        "docs/LOCALIZATION.md",
-        "docs/INFRASTRUCTURE.md",
-        "docs/VARIABLES.md",
-        "docs/INVENTORY.md",
-        "*/pyproject.toml",
-        "pyproject.toml",
-        "*/package.json",
-        "package.json",
-        "*/bun.lock*",
-        "bun.lock*",
-    ),
-    "astro-drf-aws-api": (
-        "docs/API.md",
-        "*/urls.py",
-        "*/views.py",
-        "*/viewsets.py",
-        "*/serializers.py",
-        "*/models.py",
-        "*/templates/*",
-    ),
-}
+def _read_watchlists(agents_dir):
+    """Parse `watch:` from each agent definition's frontmatter.
+
+    adr-03 rule 8: that key is the single machine copy of every watchlist, so
+    this hook reads it and never carries a list of its own. Same parse as
+    docs/hooks/guardian-dispatch, which is the runtime-agnostic entry point.
+    """
+    lists = {}
+    try:
+        paths = sorted(Path(agents_dir).glob("*.md"))
+    except OSError:
+        return {}
+    for path in paths:
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        if not lines or lines[0].strip() != "---":
+            continue
+        globs = []
+        in_watch = False
+        for line in lines[1:]:
+            if line.strip() == "---":
+                break
+            if line.startswith("watch:"):
+                in_watch = True
+                continue
+            if in_watch:
+                stripped = line.strip()
+                if stripped.startswith("- "):
+                    globs.append(stripped[2:].strip().strip("'\""))
+                else:
+                    in_watch = False
+        if globs:
+            lists[path.stem] = tuple(globs)
+    return lists
+
+
+WATCHLISTS = _read_watchlists(
+    Path(os.environ.get("CLAUDE_PROJECT_DIR", Path(__file__).resolve().parents[2]))
+    / "docs"
+    / "agents"
+)
 
 # (globs, required tool_name or None for any, reminder text)
 RULES = (
@@ -70,7 +77,7 @@ RULES = (
         "Write",
         "New route: review [[adr-20-authorization-lobby]] (every route needing "
         "auth requires a Django session AND >=1 Django Group, except '/' the "
-        "lobby — declare this route's gate), [[adr-04-frontend-and-design-system]] "
+        "lobby — declare this route's gate), [[adr-52-frontend-and-design-system]] "
         "rule 9 (this file is a route/layout only — compose .svelte components, "
         "author no non-trivial markup), and [[adr-05-htmx]] (no shadow routes — "
         "any fragment route this page uses must be declared in [[API]] first).",
@@ -94,13 +101,13 @@ RULES = (
         ("compose.yaml",),
         None,
         "Compose file touched: review [[adr-09-docker-compose]] (reserved app "
-        "paths, single root compose.yaml, profiles, no Redis).",
+        "paths, single root compose.yaml, profiles, local DatabaseCache / cloud Valkey).",
     ),
     (
         ("*/models.py",),
         None,
         "Models touched: review [[adr-20-authorization-lobby]] (AccessRequest.role "
-        "-> Django Group only via the post_save signal) and [[adr-03-api-and-backend]] "
+        "-> Django Group only via the post_save signal) and [[adr-51-api-and-backend]] "
         "(a model change may invalidate the corresponding [[API]] / [[TDD]] entry).",
     ),
 )

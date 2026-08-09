@@ -1,4 +1,4 @@
-# LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
+# LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
 # Governed by: [[adr-09-docker-compose]]
 # Docs: [[DOCKER]]
 # LIVE-DOC:END
@@ -35,6 +35,12 @@ services:
     environment:
       DEBUG: ${DEBUG:-true}
       SECRET_KEY: ${SECRET_KEY:-dev-insecure-not-for-cloud}
+      # Uvicorn's CLI is a click command with auto_envvar_prefix="UVICORN", so the
+      # image's UVICORN_WORKERS=4 (there for the production CMD) silently fills in
+      # --workers even though the dev command below never passes it — and --reload
+      # then warns that it is ignoring the flag, on every single boot. Pinning it
+      # to 1 here keeps the dev log honest; the production default is untouched.
+      UVICORN_WORKERS: "1"
       DB_HOST: db
       DB_PORT: "5432"
       DB_NAME: ${DB_NAME:-app}
@@ -62,18 +68,29 @@ services:
     # what makes a destroyed-and-rebuilt stack come up populated instead of
     # healthy-and-empty (issue #59); it is idempotent on a surviving volume and
     # takes --if-debug so a DEBUG=false local run skips it instead of killing
-    # the chain. No `|| true` anywhere — a real seed failure must still be loud.
+    # the chain. `seed_router_menu` deliberately takes NO --if-debug: the router
+    # registry is product content, not demo data ([[CHATBOT]]), so it must land
+    # in every environment — the same command runs in the cloud migrate task,
+    # and a chatui that boots with an empty menu is indistinguishable from a
+    # broken router. No `|| true` anywhere — a real seed failure must still be loud.
     # Local only: production is Fargate and never runs this ([[adr-09-docker-compose]] rule 10).
     command: >
       sh -c "uv run python manage.py migrate --noinput &&
              uv run python manage.py bootstrap_admin &&
              uv run python manage.py seed_demo_operator &&
+             uv run python manage.py seed_router_menu &&
              uv run python manage.py seed_demo_feedlot --if-debug &&
              uv run python manage.py createcachetable &&
              uv run --with watchfiles==1.2.0 uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --reload"
     volumes:
       - ./backend:/app
       - /app/.venv  # anon volume: keep the image's venv, don't let the host mask it
+      # anon volume: the image's `collectstatic` build step writes /app/staticfiles,
+      # which the ./backend bind mount would otherwise hide — and the container's
+      # `appuser` cannot recreate it inside a host-owned mount under rootless Docker,
+      # so the test suite's collectstatic fixture died with EACCES. Same idiom as .venv.
+      - /app/staticfiles
+      - /app/.pytest_cache  # anon volume: same reason — pytest's cache dir must be container-writable
     depends_on:
       db:
         condition: service_healthy
@@ -98,7 +115,6 @@ services:
       PORT: "4321"
       NODE_ENV: ${NODE_ENV:-development}
       BACKEND_API_URL: ${BACKEND_API_URL:-http://backend:8000}
-      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
       PUBLIC_BACKEND_URL: ${PUBLIC_BACKEND_URL:-http://localhost:8000}
       PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-http://localhost:4321}
       PUBLIC_PROJECT_SLUG: ${PROJECT_SLUG:-astro-drf-aws}
@@ -116,6 +132,14 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules  # anon volume: keep the image's install, don't let the host mask it
+      # anon volume: `astro dev` must mkdir /app/.astro, and under rootless Docker the
+      # container's `bun` user maps to a subuid that cannot write into the host-owned
+      # bind mount — the dev server dies with EACCES. Same idiom as node_modules: the
+      # generated cache lives in Docker-managed storage instead of on the host.
+      - /app/.astro
+      - /app/dist  # anon volume: `bun run build` (and the smoke suite that reads
+                   # dist/server/entry.mjs) needs a container-writable output dir
+
     healthcheck:
       test: ["CMD-SHELL", "bun -e \"fetch('http://127.0.0.1:4321/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 10s

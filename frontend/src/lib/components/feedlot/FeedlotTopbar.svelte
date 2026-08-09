@@ -1,5 +1,5 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]] · [[adr-22-showcase-ready-components]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]] · [[adr-22-showcase-ready-components]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
@@ -74,7 +74,10 @@
     {/if}
 
     {#if kindLabel}
-      <span class="hidden rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary md:inline">
+      <span
+        class="hidden items-center rounded-full px-3 py-1.5 text-sm font-semibold text-primary md:inline-flex"
+        style="background: color-mix(in oklab, var(--primary) 12%, transparent); border: var(--hairline) solid color-mix(in oklab, var(--primary) 25%, transparent);"
+      >
         {kindLabel}
       </span>
     {/if}

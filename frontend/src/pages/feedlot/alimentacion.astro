@@ -1,7 +1,8 @@
 ---
-/* LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
- * Governed by: [[adr-04-frontend-and-design-system]] · [[adr-44-field-operational-roles]] · [[adr-20-authorization-lobby]]
+/* LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+ * Governed by: [[adr-52-frontend-and-design-system]] · [[adr-44-field-operational-roles]] · [[adr-20-authorization-lobby]] · [[adr-53-api-membrane]]
  * Docs: [[FRONTEND]]
+ * API: [[API]]
  * LIVE-DOC:END */
 import Base from "../../layouts/Base.astro";
 import { FeedlotModuleView } from "$lib/components/views";
@@ -10,6 +11,7 @@ import { hasRole } from "$lib/auth";
 import { requireRole, denyPortalSession } from "$lib/authGate";
 import { t } from "../../i18n";
 import type { Me } from "$lib/types/user";
+import { ssrFetch } from "$lib/ssrFetch";
 
 const backendApiUrl = process.env.BACKEND_API_URL ?? "http://localhost:8000";
 const publicBackendUrl = process.env.PUBLIC_BACKEND_URL ?? "http://localhost:8000";
@@ -20,7 +22,7 @@ const headers: Record<string, string> = cookie ? { cookie } : {};
 let me: Me | null = null;
 if (cookie) {
   try {
-    const res = await fetch(`${backendApiUrl}/api/me/`, { headers });
+    const res = await ssrFetch(`${backendApiUrl}/api/me/`, { headers });
     if (res.ok) me = (await res.json()) as Me;
   } catch (err) {
     console.error("SSR /api/me/ failed:", err);
@@ -34,7 +36,7 @@ if (denied) return Astro.redirect(denied);
 
 async function getJson(path: string): Promise<any> {
   try {
-    const res = await fetch(`${backendApiUrl}${path}`, { headers });
+    const res = await ssrFetch(`${backendApiUrl}${path}`, { headers });
     if (!res.ok) return null;
     return await res.json();
   } catch (err) {
@@ -47,25 +49,19 @@ const asArray = (d: unknown): any[] =>
   Array.isArray(d) ? d : ((d as any)?.results ?? []);
 
 const clientParam = Astro.url.searchParams.get("client");
-const clients = asArray(await getJson(`/api/clients/`));
-
-let currentClient: any = null;
-let animals: any[] = [];
-let lots: any[] = [];
-let feedTypes: any[] = [];
-if (clientParam) {
-  currentClient = await getJson(`/api/clients/${clientParam}/`);
-  if (currentClient) {
-    const [animalsData, lotsData, feedTypesData] = await Promise.all([
-      getJson(`/api/animals/?client=${clientParam}`),
-      getJson(`/api/lots/?client=${clientParam}`),
-      getJson(`/api/feed-types/`),
-    ]);
-    animals = asArray(animalsData);
-    lots = asArray(lotsData);
-    feedTypes = asArray(feedTypesData);
-  }
-}
+// One round-trip after /api/me/: parallel clients + optional client scope.
+const [clientsData, currentClient, animalsData, lotsData, feedTypesData] =
+  await Promise.all([
+    getJson(`/api/clients/`),
+    clientParam ? getJson(`/api/clients/${clientParam}/`) : Promise.resolve(null),
+    clientParam ? getJson(`/api/animals/?client=${clientParam}`) : Promise.resolve(null),
+    clientParam ? getJson(`/api/lots/?client=${clientParam}`) : Promise.resolve(null),
+    getJson(`/api/feed-types/`),
+  ]);
+const clients = asArray(clientsData);
+const animals = currentClient ? asArray(animalsData) : [];
+const lots = currentClient ? asArray(lotsData) : [];
+const feedTypes = asArray(feedTypesData);
 
 const today = new Date().toISOString().slice(0, 10);
 const pending = me !== null && !hasRole(me);
@@ -73,7 +69,7 @@ const pending = me !== null && !hasRole(me);
 Astro.response.headers.set("Cache-Control", "no-store");
 ---
 
-<Base title={t("feedlot_module_feed_title")}>
+<Base title={t("feedlot_module_feed_title")} me={me}>
   <FeedlotModuleView
     client:load
     module="feed"

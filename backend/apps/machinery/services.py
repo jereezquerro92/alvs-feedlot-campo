@@ -1,4 +1,4 @@
-"""LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
+"""LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
 Docs: [[BACKEND]]
 LIVE-DOC:END"""
 
@@ -32,6 +32,10 @@ def register_maintenance(
 
     quantity = Decimal(quantity)
     unit_price = Decimal(unit_price)
+    if quantity <= 0:
+        raise ValidationError("La cantidad debe ser positiva.")
+    if unit_price < 0:
+        raise ValidationError("El precio unitario no puede ser negativo.")
 
     event = MaintenanceEvent.objects.create(
         client=client,

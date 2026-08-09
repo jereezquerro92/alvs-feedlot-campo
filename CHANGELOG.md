@@ -2,6 +2,110 @@
 
 ## [Unreleased]
 
+- group: sync-upstream-jereezquerro92
+  priority: normal
+  changes:
+    - docs(adrs): translate ADR-28 through ADR-47 bodies from Spanish to English (five-section shape preserved; upstream #73/#75 intent)
+    - docs(feedlot): unfreeze FEEDLOT.md and FEEDLOT-DATA-MODEL.md as active domain SSOTs (upstream #65/#71)
+    - docs(adr): adr-24 rule 1 stops hardcoding the app roster — points at FEEDLOT; old roster moved to REJECTED in-place per adr-00 rule 8 (upstream #72/#74 intent; no supersession chain — adr-49 remains dedicated-RDS here)
+
+- group: remove-corner-nav-triangle-global-mount
+  priority: normal
+  issue: 77
+  changes:
+    - fix(frontend): stop mounting CornerNavTriangle in Base.astro — bottom-right FAB no longer site-wide
+    - docs: COMPONENTIZATION — CornerNavTriangle recommended for showcase demo only
+
+- group: fix-require-pr-flow-cursor-json
+  priority: normal
+  issue: 78
+  changes:
+    - fix(hooks): require_pr_flow emits Cursor PreToolUse JSON (allow + additionalContext) instead of plain text that fail-closed shell tools
+
+- group: primer-deploy-productivo
+  priority: high
+  issue: 69
+  changes:
+    - fix(deploy): the public host is the new required PROJECT_HOST repository variable, never `${PROJECT_SLUG}.grupoalvs.com` — this project is served at feedlot.grupoalvs.com while its slug is feedlot-campo, so the frontend's PUBLIC_SITE_URL/PUBLIC_BACKEND_URL and every link built from them, login included, pointed at a host with no DNS record (issue 72)
+    - docs(variables,gh,inventory): the `<slug>.<domain>` derivation claim corrected; PROJECT_HOST recorded as the 13th deploy variable
+    - fix(infra): prod ALLOWED_HOSTS gains backend.feedlot-campo-prod.local — the SSR /api/me/ call arrives on the Cloud Map host, so Django answered 400 DisallowedHost and every logged-in user rendered as anonymous, bounced back to the lobby (issue 75)
+    - docs(variables): the ALLOWED_HOSTS row no longer names the template's own Cloud Map host as the literal a derived project must use — that wording is how the omission survived provisioning
+    - fix(deploy): deploy-prod.yml injects AUTH_BOOTSTRAP_ALLOWLIST into the serving backend task, so a Cognito login can actually leave the lobby (adr-21 rule 1 was declared in VARIABLES but never wired)
+    - fix(deploy): the migrate task also gets DJANGO_SUPERUSER_EMAIL/PASSWORD, so bootstrap_admin creates the break-glass admin instead of no-opping (adr-10 rule 8)
+    - chore(aws): gha-deploy-prod gains the additive inline policy bedrock-gate-nova-lite; the backend task role gains kdx-bedrock-nova-micro-lite — the bedrock-live gate and every runtime inference call were both denied
+    - docs(inventory): INVENTORY records the first production deploy and both IAM grants
+
+- group: fix-local-dev-rootless-eacces
+  priority: high
+  issue: 62
+  changes:
+    - fix(docker): compose.yaml gains four anonymous volumes — frontend /app/.astro and /app/dist, backend /app/staticfiles and /app/.pytest_cache — so every path a container writes inside /app survives the host-owned bind mount under rootless Docker
+    - fix(docker): frontend/Dockerfile creates /app/.astro owned by bun before USER bun, since Docker seeds an anon volume's ownership from the image directory it shadows
+    - fix(hooks): check_api.py drops the literal template slug from a prose comment (tests/test_project_slug_hardcode.py was red on main)
+    - chore(git): merged worktree worktree-kdx-adr-review (PR #53) removed, per adr-19 rule 5
+    - docs(docker): DOCKER.md records the volumes, the rootless-uid reason, and the CI-equivalent env the backend suite needs locally
+    - fix(docker): backend/Dockerfile creates /app/.pytest_cache owned by appuser, so the anon volume shadowing it is not root-owned (issue 66 — #62's fix was incomplete)
+    - fix(docker): the local backend pins UVICORN_WORKERS=1; uvicorn's click CLI reads UVICORN_* automatically, so the image's production 4 became a --workers the reloader warned about on every boot (issue 64)
+
+- group: adopcion-doctrina-kodexarg-harness-default
+  priority: high
+  commit: d661a66
+  changes:
+    - docs(adr): adr-00-discipline, adr-01-constitution, adr-02-harness, adr-03-guardians, adr-04-issue-delivery — five harness-default ADRs adopted; adr-00-adr-doctrine reconciled as adr-00-discipline (same number, new slug)
+    - docs(adr): REJECTED sections added to adr-00-discipline recording the exception to rules 5 and 7 authorized by owner on 2026-08-02
+    - chore: DEVIATION NOTED — this batch did not open an issue before starting work, violating adr-19 rule 1; recorded here as known deviation
+
+- group: renumeracion-y-plegado-de-adrs
+  priority: high
+  commit: d661a66
+  changes:
+    - docs(adr): adr-01-glossary-and-localization → adr-12, adr-02-initial-stack → adr-50, adr-03-api-and-backend → adr-51, adr-04-frontend-and-design-system → adr-52
+    - docs(adr): adr-11-guardians folded into adr-03-guardians (roster of three guardians survives as rule 9)
+    - docs(adr): adr-14-harness folded into adr-02-harness (rules 2 and 3 survive as rules 9 and 10)
+    - refactor(adrs): rule numbering within each renumbered file unchanged
+
+- group: migracion-docs-forma-harness
+  priority: normal
+  commit: d661a66
+  changes:
+    - docs: new docs/constitution/ directory with PRD.md, REQUIREMENTS.md, HARNESS.md, CONVENTION.md, LOCALIZATION.md, INFRASTRUCTURE.md
+    - docs: new docs/assertions/ family seeded with assertion-00-discipline.md
+    - refactor(docs): prior docs/HARNESS.md split — skill inventory moved to docs/SKILL-INVENTORY.md, docs/HARNESS.md becomes doctrine explainer
+    - docs: new docs/CLONE.md adapted to live repository state
+
+- group: activos-harness-agentes-hooks-skills
+  priority: normal
+  commit: d661a66
+  changes:
+    - refactor(harness): agents/ moved to docs/agents/; .claude/agents and .agents/agents link there
+    - feat(harness): 18 kwf-* agents added (canonical definitions in docs/agents/)
+    - remove(harness): 13 wf-* agents removed; kdx-wf-triage-and-fix skill removed
+    - feat(harness): docs/hooks/ (guardian-dispatch, pre-commit) and docs/skills/ (assertion-review, triage-and-fix) directories created
+    - refactor(harness): skills/ no longer a symlink; becomes real copy mirrored as adr-02 rule 9 requires
+
+- group: adr-53-membrana-api
+  priority: high
+  commit: d661a66
+  changes:
+    - docs(adr): new adr-53-api-membrane — docs/API.md is sole contact point between frontend and backend; backend publishes all endpoints; frontend forbidden to know backend internals
+    - docs(api): 44 frontend files with literal fetch() now cite docs/API.md in their live-doc blocks
+    - chore: adr-53 authorized by owner on 2026-08-03 (express consent during the batch)
+
+- group: regeneracion-live-doc-arreglo-slug
+  priority: normal
+  commit: d661a66
+  changes:
+    - refactor(linker): live-doc manifest updated to new ADR numbering; 485 files re-stamped with correct live-doc blocks
+    - docs(codemap): docs/CODEMAP.md regenerated from live-doc blocks
+    - fix(linker): PROJECT_SLUG derivation now reads git remote origin URL instead of defaulting to template slug — eliminates false-positive drift reports on 485 files
+
+- group: reparacion-referencias
+  priority: normal
+  commit: d661a66
+  changes:
+    - refactor(docs): citations to renumbered ADRs corrected in ADR prose bodies, AGENTS.md, README.md, ONBOARDING.md, vendored hooks and skills
+    - fix(docs): 20 loose citations outside live-doc blocks corrected — resolved to wrong ADR numbers during transition
+
 - group: oidc-immutable-sub
   priority: high
   commit: pending

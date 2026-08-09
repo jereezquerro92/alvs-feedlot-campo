@@ -1,6 +1,7 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]] · [[adr-53-api-membrane]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
+     API: [[API]]
      LIVE-DOC:END -->
 
 <!--
@@ -16,6 +17,7 @@
   import { Input } from "$lib/components/ui/input";
   import { Button } from "$lib/components/ui/button";
   import { Label } from "$lib/components/ui/label";
+  import { DatePicker } from "$lib/components/form";
   import { readCsrfTokenFromCookie } from "$lib/csrf";
   import { t } from "../../../i18n";
 
@@ -111,7 +113,14 @@
     </div>
     <div class="flex flex-col gap-1.5">
       <Label for="fd-date">{t("feedlot_form_date")}</Label>
-      <Input id="fd-date" type="date" bind:value={date} disabled={saving} />
+      <DatePicker
+        id="fd-date"
+        class="gap-0"
+        bind:value={date}
+        label={t("feedlot_form_date")}
+        placeholder={t("feedlot_form_date_placeholder")}
+        disabled={saving}
+      />
     </div>
   </div>
 

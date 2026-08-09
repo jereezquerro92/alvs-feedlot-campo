@@ -41,7 +41,7 @@ Template note (`astro-drf-aws`): full SSR uses `output: 'server'` + `@astrojs/no
 bun add htmx.org@2.0.10
 ```
 
-Pin matches `docs/REQUIREMENTS.md`. Load **once** in the root layout (bundled, not CDN in production). Prefer attributes on markup over custom script.
+Pin matches `docs/constitution/REQUIREMENTS.md`. Load **once** in the root layout (bundled, not CDN in production). Prefer attributes on markup over custom script.
 
 Core: `hx-get|post|put|patch|delete` · `hx-target` · `hx-swap` · `hx-trigger` · `hx-indicator` · `hx-boost`.
 

@@ -1,5 +1,5 @@
-/* LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
- * Governed by: [[adr-04-frontend-and-design-system]]
+/* LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+ * Governed by: [[adr-52-frontend-and-design-system]]
  * Docs: [[FRONTEND]]
  * LIVE-DOC:END */
 
@@ -30,7 +30,8 @@ export { default as ClientForm } from "./ClientForm.svelte";
 export { default as PaymentForm } from "./PaymentForm.svelte";
 export { default as PaymentImputationForm } from "./PaymentImputationForm.svelte";
 
-// Dashboard app shell (green scope) — sidebar, topbar and the panel widgets.
+// Dashboard app shell — FancyDrawer nav + topbar widgets (no permanent aside).
+export { default as FeedlotFancyNav } from "./FeedlotFancyNav.svelte";
 export { default as FeedlotSidebar } from "./FeedlotSidebar.svelte";
 export { default as FeedlotTopbar } from "./FeedlotTopbar.svelte";
 export { default as FeedlotShell } from "./FeedlotShell.svelte";

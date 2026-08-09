@@ -9,7 +9,7 @@ description: >
 
 # kdx-aws-iam
 
-**Scope:** IAM roles that touch **astro-drf-aws** on ALVS only. Naming and split match live SROA roles and `docs/INFRASTRUCTURE.md`.
+**Scope:** IAM roles that touch **astro-drf-aws** on ALVS only. Naming and split match live SROA roles and `docs/constitution/INFRASTRUCTURE.md`.
 
 ## Fixed context
 

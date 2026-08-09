@@ -1,5 +1,5 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
@@ -35,7 +35,7 @@
   } = $props();
 
   const todayIso = new Date().toISOString().slice(0, 10);
-  const initialMonth = value ?? todayIso;
+  const initialMonth = value || todayIso;
   let viewYear = $state(Number(initialMonth.slice(0, 4)));
   let viewMonth = $state(Number(initialMonth.slice(5, 7)) - 1);
 

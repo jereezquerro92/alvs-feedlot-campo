@@ -1,5 +1,5 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
@@ -13,7 +13,7 @@
   import { cn } from "$lib/utils";
 
   let {
-    title,
+    title = "",
     subtitle = undefined,
     stats = [],
     status = undefined,
@@ -21,7 +21,8 @@
     class: className = undefined,
     ...rest
   }: {
-    title: string;
+    /** Self-defined default for zero-prop mount ([[adr-22]] rule 1). */
+    title?: string;
     subtitle?: string;
     stats?: EntityStat[];
     /** Status key handed to StatusBadge; omit for no badge. */

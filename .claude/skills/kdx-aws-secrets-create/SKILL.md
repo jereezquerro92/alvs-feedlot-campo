@@ -9,7 +9,7 @@ description: >
 
 # kdx-aws-secrets-create
 
-**SSOT for names/keys:** `docs/VARIABLES.md` + `docs/INFRASTRUCTURE.md`.  
+**SSOT for names/keys:** `docs/VARIABLES.md` + `docs/constitution/INFRASTRUCTURE.md`.  
 **Live account:** ALVS `789650504128`, **us-east-1**. Precedent: `alvs/{dev,prod}/sroa/{db,django,s3}`, `alvs/{dev,prod}/kcbd/...`.
 
 ## Rules

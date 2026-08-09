@@ -1,15 +1,18 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
 <!--
-  Compact pill badge (avatar | display name | hamburger). The hamburger
-  opens a Melt UI Popover ([[MELT-UI]]) used as a dropdown menu, hand-rolled
+  Compact pill badge (avatar | display name | hamburger on lg+; avatar-only
+  on mobile). The whole pill is the Melt UI Popover trigger ([[MELT-UI]]), hand-rolled
   directly on `melt/builders` — the same precedent nav/DropdownMenu.svelte
   sets — rather than composed from the vendored overlay/Popover component:
   that component's trigger self-renders a fixed labeled Button, which
   cannot host this badge's avatar+name+hamburger cluster.
+
+  Menu rows (theme / profile / showcase) share SessionMenuRow — icon left,
+  label right. Showcase is admins-only ([[AUTH]] Django Groups).
 
   Content sits behind Melt's native `popover="manual"` attribute
   (getPopover(), Popover builder source), which is hidden-by-default per
@@ -37,11 +40,14 @@
   import { Button } from "$lib/components/ui/button";
   import { Avatar, AvatarImage, AvatarFallback } from "$lib/components/ui/avatar";
   import QuickThemeToggle from "$lib/components/theme/QuickThemeToggle.svelte";
+  import SessionMenuRow from "$lib/components/auth/SessionMenuRow.svelte";
+  import { GROUP, inAnyGroup } from "$lib/auth";
   import { readCsrfTokenFromCookie } from "$lib/csrf";
   import { resolveDisplayName, resolveInitials } from "$lib/display-name";
   import { cn } from "$lib/utils";
   import { t } from "../../../i18n";
   import type { Me } from "$lib/types/user";
+  import type { ThemeConfig } from "$lib/theme";
 
   let {
     me = null,
@@ -73,6 +79,7 @@
 
   const username = $derived(resolveDisplayName(me));
   const initials = $derived(resolveInitials(me));
+  const isAdmin = $derived(inAnyGroup(me, [GROUP.ADMINS]));
 
   let csrfToken = $state("");
 
@@ -87,6 +94,24 @@
     }
   }
 
+  /** Signed-in quick toggle persists mode so cookie and theme_config stay aligned. */
+  async function persistTheme(blob: ThemeConfig): Promise<void> {
+    if (!me || !publicBackendUrl) return;
+    try {
+      await fetch(`${publicBackendUrl}/api/me/`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": readCsrfTokenFromCookie(),
+        },
+        body: JSON.stringify({ theme_config: blob }),
+      });
+    } catch {
+      /* cookie already mirrors the flip; a failed PATCH is non-fatal */
+    }
+  }
+
   const popover = new Popover({
     floatingConfig: {
       computePosition: { placement: "bottom-end" },
@@ -95,39 +120,39 @@
 </script>
 
 {#if me}
-  <div
-    class="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-2 text-card-foreground shadow-sm"
+  <button
+    type="button"
+    {...popover.trigger}
+    aria-label={t("auth_open_menu")}
+    class="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-1 text-card-foreground shadow-sm lg:pr-2"
   >
-    <Avatar class="size-7">
+    <Avatar class="size-8!">
       {#if me.picture}
         <AvatarImage src={me.picture} alt={username} />
       {:else}
         <AvatarFallback class="text-xs">{initials}</AvatarFallback>
       {/if}
     </Avatar>
-    <span class="max-w-32 truncate text-sm font-medium">{username}</span>
-    <button
-      type="button"
-      {...popover.trigger}
-      aria-label={t("auth_open_menu")}
-      class={cn(
-        "inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-      )}
-    >
-      <span aria-hidden="true">&#9776;</span>
-    </button>
-  </div>
+    <span class="hidden max-w-32 truncate text-sm font-medium lg:inline">{username}</span>
+    <span
+      aria-hidden="true"
+      class="hidden size-7 items-center justify-center rounded-full text-muted-foreground lg:inline-flex"
+    >&#9776;</span>
+  </button>
 
   <div
     {...popover.content}
-    class="z-50 hidden min-w-56 flex-col gap-3 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md [&:popover-open]:flex"
+    class="z-50 hidden min-w-56 flex-col gap-1 rounded-md border border-border bg-popover p-2 text-popover-foreground shadow-md [&:popover-open]:flex"
   >
-    <span class="truncate text-sm text-muted-foreground">{me.email}</span>
-    <QuickThemeToggle />
+    <span class="truncate px-2 py-1.5 text-sm text-muted-foreground">{me.email}</span>
+    <QuickThemeToggle onPersist={persistTheme} />
     {#if !pending}
-      <Button href="/profile/" variant="ghost" size="sm" class="w-full justify-start">{t("nav_profile")}</Button>
+      <SessionMenuRow href="/profile/" icon="user" label={t("nav_profile")} />
+      {#if isAdmin}
+        <SessionMenuRow href="/showcase/components/" icon="layers" label={t("nav_showcase")} />
+      {/if}
     {/if}
-    <form method="post" action={`${publicBackendUrl}/accounts/logout/`} onsubmit={handleLogoutSubmit}>
+    <form method="post" action={`${publicBackendUrl}/accounts/logout/`} onsubmit={handleLogoutSubmit} class="pt-1">
       <input type="hidden" name="csrfmiddlewaretoken" value={csrfToken} />
       <Button type="submit" variant="destructive" size="sm" class="w-full">{logoutLabel}</Button>
     </form>
@@ -149,7 +174,7 @@
 
   <div
     {...popover.content}
-    class="z-50 hidden min-w-40 flex-col gap-3 rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md [&:popover-open]:flex"
+    class="z-50 hidden min-w-40 flex-col gap-1 rounded-md border border-border bg-popover p-2 text-popover-foreground shadow-md [&:popover-open]:flex"
   >
     <QuickThemeToggle />
   </div>

@@ -74,6 +74,7 @@ def test_backend_startup_chain_rebuilds_the_database() -> None:
         "migrate --noinput",
         "bootstrap_admin",
         "seed_demo_operator",
+        "seed_router_menu",
         "seed_demo_feedlot",
         "createcachetable",
     ):
@@ -89,6 +90,15 @@ def test_backend_startup_chain_rebuilds_the_database() -> None:
             "compose.yaml: seed_demo_feedlot must be called with --if-debug. The "
             "chain is joined by `&&`, so outside DEBUG the command's CommandError "
             "would abort the boot and leave the backend down (issue #59)"
+        )
+
+    if "seed_router_menu --if-debug" in command:
+        fail(
+            "compose.yaml: seed_router_menu must NOT be called with --if-debug. The "
+            "router registry is product content, not demo data ([[CHATBOT]]): it has "
+            "to land in every environment, which is why the cloud migrate task runs "
+            "the same command. Gating it on DEBUG would ship a chatui whose menu is "
+            "empty everywhere it actually matters"
         )
 
     if "|| true" in command or "|| :" in command:
@@ -141,7 +151,7 @@ def test_frontend_start_clears_the_stale_dev_marker() -> None:
     if "bun run dev" not in command:
         fail("compose.yaml: the frontend must still run the bun dev server ([[FRONTEND]])")
     if "npm" in command:
-        fail("compose.yaml: npm is prohibited ([[adr-04-frontend-and-design-system]] rule 2)")
+        fail("compose.yaml: npm is prohibited ([[adr-52-frontend-and-design-system]] rule 2)")
     ok("frontend start clears the stale astro dev marker")
 
 
@@ -163,10 +173,7 @@ def test_docs_reserve_app_paths() -> None:
     for blob, label in ((docker, "DOCKER.md"), (adr, "adr-09")):
         if "backend/" not in blob or "frontend/" not in blob:
             fail(f"{label} must reserve backend/ and frontend/ paths")
-        if "stage 3" not in blob.lower() and "stage 3" not in blob:
-            if "stage 3" not in blob:
-                fail(f"{label} must state apps are stage 3 / not harness-scaffolded")
-    ok("docs reserve paths; apps are stage 3")
+    ok("docs reserve the backend/ and frontend/ app paths")
 
 
 def test_env_example_names() -> None:

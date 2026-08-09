@@ -1,6 +1,7 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]] · [[adr-53-api-membrane]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
+     API: [[API]]
      LIVE-DOC:END -->
 
 <!--
@@ -9,7 +10,7 @@
   4). It is an editable catalog (decision 5), not a costed item: the ración has no
   price of its own — the cost appears only when it is served as a `FeedingEvent` with
   the day's historical unit_price ([[adr-25-account-ledger]] rule 3). Writes only
-  through the declared endpoint `POST /api/rations/`, whose serializer creates the
+  through the declared endpoint `POST /api/rations/` ([[API]]), which creates the
   Ration then its nested lines. This form exists because the loading-order form needs
   raciones to choose from (task #21). "＋" adds a feed line. A bare mount performs NO
   request ([[adr-22-showcase-ready-components]] rule 2), mounts with zero props and
@@ -120,7 +121,7 @@
   <div class="flex flex-col gap-2">
     <Label>{t("feedlot_form_ration_lines")}</Label>
     {#each lines as line, i (i)}
-      <div class="grid grid-cols-[2fr_1fr_1fr_auto] items-end gap-2 rounded-md border border-border/40 p-2">
+      <div class="flex flex-col gap-2 rounded-md border border-border/40 p-3">
         <div class="flex flex-col gap-1.5">
           <Label for={`rl-feed-${i}`}>{t("feedlot_form_ration_line_feed")}</Label>
           <select id={`rl-feed-${i}`} class={inputClass} bind:value={line.feed_type} disabled={saving}>
@@ -130,23 +131,27 @@
             {/each}
           </select>
         </div>
-        <div class="flex flex-col gap-1.5">
-          <Label for={`rl-prop-${i}`}>{t("feedlot_form_ration_line_proportion")}</Label>
-          <Input id={`rl-prop-${i}`} type="number" min="0" step="0.01" bind:value={line.proportion} disabled={saving} />
+        <div class="grid grid-cols-2 gap-2">
+          <div class="flex flex-col gap-1.5">
+            <Label for={`rl-prop-${i}`}>{t("feedlot_form_ration_line_proportion")}</Label>
+            <Input id={`rl-prop-${i}`} type="number" min="0" step="0.01" bind:value={line.proportion} disabled={saving} />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <Label for={`rl-dm-${i}`}>{t("feedlot_form_ration_line_dm")}</Label>
+            <Input id={`rl-dm-${i}`} type="number" min="0" step="0.01" bind:value={line.dry_matter_pct} disabled={saving} />
+          </div>
         </div>
-        <div class="flex flex-col gap-1.5">
-          <Label for={`rl-dm-${i}`}>{t("feedlot_form_ration_line_dm")}</Label>
-          <Input id={`rl-dm-${i}`} type="number" min="0" step="0.01" bind:value={line.dry_matter_pct} disabled={saving} />
+        <div class="flex justify-end">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={saving || lines.length === 1}
+            onclick={() => removeLine(i)}
+          >
+            {t("feedlot_form_remove")}
+          </Button>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={saving || lines.length === 1}
-          onclick={() => removeLine(i)}
-        >
-          {t("feedlot_form_remove")}
-        </Button>
       </div>
     {/each}
     <div>

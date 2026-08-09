@@ -33,6 +33,22 @@ button:disabled,
   cursor: not-allowed;
 }
 
+/* Native date picker: calendar affordance on the start (left) edge — rem
+   spacing; Chromium/WebKit via ::-webkit-calendar-picker-indicator. */
+input[type="date"] {
+  position: relative;
+  padding-inline-start: 2.25rem;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  margin: 0;
+}
+
 /* Native <dialog>, form controls, and scrollbars follow the theme
    (issue #174) — without this the UA paints them light in dark mode. */
 :root {
@@ -63,6 +79,7 @@ button:disabled,
   --accent: oklch(0.93 0.030 55);
   --accent-foreground: oklch(0.30 0.020 50);
   --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.90 0.010 55);
   --input: oklch(0.90 0.010 55);
   --ring: oklch(0.64 0.150 45);
@@ -75,12 +92,17 @@ button:disabled,
   --warning-foreground: oklch(0.25 0.030 85);
   --negative: oklch(0.577 0.245 27.325);
   --negative-foreground: oklch(0.99 0 0);
-  /* CornerNavTriangle (bdd-11): a fixed near-black glyph color, intentionally
+  /* CornerNavTriangle: a fixed near-black glyph color, intentionally
      NOT --primary-foreground (that pair is tuned near-white in light mode,
      the wrong contrast direction for a black icon on the orange --primary
      fill). Same near-black value in both themes — the orange fill is what
      changes per mode, not the icon. */
   --corner-nav-icon: oklch(0.12 0.01 50);
+  /* Volume cues on the triangle face — same in both modes. */
+  --corner-nav-shadow: oklch(0 0 0 / 0.22);
+  --corner-nav-edge: oklch(1 0 0 / 0.35);
+  /* Native <input type="color"> needs a 6-digit hex when the draft is OKLCH. */
+  --swatch-fallback: #888888;
 }
 
 /* --primary alternates (swap the H, keep the L/C pairing pattern above):
@@ -108,6 +130,7 @@ button:disabled,
   --accent: oklch(0.30 0.030 55);
   --accent-foreground: oklch(0.95 0.006 60);
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.99 0 0);
   /* Warm, opaque border system (issue #169) — never translucent white.
      Convention: default surface -> border-border; emphasis card ->
      border-primary/40 (SummaryCard's treatment); active/selected ->
@@ -127,16 +150,18 @@ button:disabled,
   --corner-nav-icon: oklch(0.12 0.01 50);
 }
 
-/* --- The feedlot app is green -------------------------------------------------
+/* --- The feedlot app is green (Jeremías skin, f4af45f) -----------------------
    The template's global brand stays orange (`--primary` above) for the showcase,
-   chat and profile surfaces. The feedlot operational app runs green: any subtree
-   wrapped in `.feedlot-app` overrides `--primary`/`--ring` to green, so every
+   chat and profile surfaces — that is the kodexArg / rationed-orange default.
+   The feedlot operational app runs Jeremías emerald: any subtree wrapped in
+   `.feedlot-app` overrides `--primary`/`--ring`/`--success` to green, so every
    Tailwind `bg-primary`/`text-primary`/`ring` utility resolves green under the
-   cascade WITHOUT touching a single component class ([[adr-04-frontend-and-design-system]]
+   cascade WITHOUT touching a single component class ([[adr-52-frontend-and-design-system]]
    rule 5 — every visual value is a token; [[DESIGN-SYSTEM]] variable-driven theming).
    The dark-green sidebar and the chart palette are their own tokens, read by the
    feedlot shell components through `var(--sidebar-*)` / `var(--chart-*)`. Light + dark,
-   always. */
+   always. Named AppearanceCard packs (kodexArg / Jeremías / Militar / Ámbar) fill the
+   user-tunable theme_config palette; they do not retire this operational skin. */
 .feedlot-app {
   --primary: oklch(0.52 0.12 152);
   --primary-foreground: oklch(0.99 0.01 152);
@@ -212,6 +237,7 @@ button:disabled,
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -278,4 +304,80 @@ body {
 .dark[data-bg-preset="melt"] {
   --melt-dots-color: oklch(0.48 0.13 45 / 0.25);
   --melt-fade-color: oklch(0.98 0 0 / 0.06);
+}
+
+/*
+  Shell edge chrome during ClientRouter view transitions.
+
+  The VT layer sits above the live DOM. Fixed drawers only stay visible if
+  they have their own named group AND that group's old/new images stay
+  opaque (Astro's transition:animate="none" on the island forces
+  opacity:0 on old — override it here). Names live on the OUTER fixed
+  aside with no CSS transform (inner track slides). Island persist ids
+  (`shell-*-island`) stay separate so they do not collide with these.
+*/
+::view-transition-group(shell-nav),
+::view-transition-group(shell-chat) {
+  animation: none;
+  z-index: 50;
+}
+
+::view-transition-old(shell-nav),
+::view-transition-new(shell-nav),
+::view-transition-old(shell-chat),
+::view-transition-new(shell-chat) {
+  animation: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(shell-nav-island),
+::view-transition-group(shell-chat-island) {
+  animation: none;
+}
+
+/* ClientRouter holds the old page until SSR HTML is ready. Without a cue,
+   that wait reads as a dead click. Dim the main pane and grow a top bar
+   from the moment preparation starts (astro:before-preparation). */
+.nav-pending-bar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 100;
+  height: 0.125rem;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  background: var(--primary);
+}
+
+html[data-nav-pending] .nav-pending-bar {
+  opacity: 1;
+  animation: nav-pending-grow 0.85s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+html[data-nav-pending] [data-page-main] {
+  opacity: 0.55;
+  transition: opacity 0.1s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@keyframes nav-pending-grow {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(0.72);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-nav-pending] .nav-pending-bar {
+    animation: none;
+    transform: scaleX(0.72);
+  }
+
+  html[data-nav-pending] [data-page-main] {
+    transition: none;
+  }
 }

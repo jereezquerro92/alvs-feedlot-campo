@@ -1,5 +1,5 @@
-<!-- LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
-     Governed by: [[adr-04-frontend-and-design-system]]
+<!-- LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+     Governed by: [[adr-52-frontend-and-design-system]]
      Docs: [[FRONTEND]] · [[DESIGN-SYSTEM]]
      LIVE-DOC:END -->
 
@@ -9,16 +9,16 @@
 
   let {
     open = $bindable(false),
-    title,
+    title = "Confirm",
     description = undefined,
     confirmLabel = "Confirm",
     cancelLabel = "Cancel",
     triggerLabel = undefined,
     triggerIcon = undefined,
-    onconfirm,
+    onconfirm = () => {},
   }: {
     open?: boolean;
-    title: string;
+    title?: string;
     description?: string;
     confirmLabel?: string;
     cancelLabel?: string;
@@ -26,7 +26,8 @@
     triggerLabel?: string;
     /** Snippet rendered inside the trigger, for an icon-only affordance. */
     triggerIcon?: import("svelte").Snippet;
-    onconfirm: () => void;
+    /** Defaults to a no-op so zero-prop mounts stay mutation-free (adr-22 r2). */
+    onconfirm?: () => void;
   } = $props();
 </script>
 

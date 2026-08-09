@@ -1,13 +1,13 @@
-/* LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
- * Governed by: [[adr-04-frontend-and-design-system]]
+/* LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+ * Governed by: [[adr-52-frontend-and-design-system]]
  * Docs: [[FRONTEND]]
  * LIVE-DOC:END */
 
 // Pure resolver for CornerNavTriangle's route -> next-front mapping
-// (bdd-11-corner-nav-triangle). The fixed cycle is home -> chat ->
+// The fixed cycle is home -> chat ->
 // showcase -> home; the icon shown is always the DESTINATION of the next
 // click, derived from the current route, never from persisted client
-// state (bdd-11 "Chosen cycle semantics"). An unrecognized route falls
+// state ("Chosen cycle semantics"). An unrecognized route falls
 // back to the same default as the zero-props case: "currently home",
 // so the next stop is chat.
 
@@ -36,7 +36,7 @@ export function nextFront(current: Front): Front {
 }
 
 // The plain-anchor href for a given front (rung-1 navigation, no client
-// router — adr-04 r3 interactivity ladder).
+// router — adr-52 r3 interactivity ladder).
 export function frontHref(front: Front): string {
   return FRONT_PATH[front];
 }

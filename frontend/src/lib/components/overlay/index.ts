@@ -1,5 +1,5 @@
-/* LIVE-DOC:START — astro-drf-aws live-doc; see [[adr-17-live-doc-backlinks]]
- * Governed by: [[adr-04-frontend-and-design-system]]
+/* LIVE-DOC:START — alvs-feedlot-campo live-doc; see [[adr-17-live-doc-backlinks]]
+ * Governed by: [[adr-52-frontend-and-design-system]]
  * Docs: [[FRONTEND]]
  * LIVE-DOC:END */
 
@@ -15,3 +15,5 @@ export { default as HoverCard } from "./HoverCard.svelte";
 export type { HoverCardBuilder } from "./HoverCard.svelte";
 export { default as ScrollArea } from "./ScrollArea.svelte";
 export { default as Drawer } from "./Drawer.svelte";
+export { default as FancyDrawer } from "./FancyDrawer.svelte";
+export { default as SidePanel } from "./SidePanel.svelte";

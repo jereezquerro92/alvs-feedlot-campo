@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from fnmatch import fnmatch
 from pathlib import Path
@@ -23,8 +24,35 @@ MANIFEST = json.loads((SKILL / "manifest.json").read_text())
 START = "LIVE-DOC:START"
 END = "LIVE-DOC:END"
 ADR_REF = "[[adr-17-live-doc-backlinks]]"
-# Naming authority: [[GLOSSARY]] ([[adr-01-glossary-and-localization]]); runtime carrier: PROJECT_SLUG ([[VARIABLES]]).
-SLUG = os.environ.get("PROJECT_SLUG", "astro-drf-aws")
+
+
+def _derive_slug() -> str:
+    """PROJECT_SLUG when set (explicit path); otherwise this repo's own name,
+    read from its git remote — never the template's reference slug. A clone
+    spawned from the template has its own repository name, and that name is
+    a single source of truth the linker and its callers can read alike,
+    instead of a fallback describing the template it came from."""
+    env = os.environ.get("PROJECT_SLUG")
+    if env:
+        return env
+    try:
+        url = subprocess.run(
+            ["git", "remote", "get-url", "origin"],
+            capture_output=True, text=True, cwd=REPO, check=True,
+        ).stdout.strip()
+        name = url.rstrip("/")
+        if name.endswith(".git"):
+            name = name[:-4]
+        name = name.rsplit("/", 1)[-1]
+        if name:
+            return name
+    except Exception:
+        pass
+    return REPO.name
+
+
+# Naming authority: [[GLOSSARY]] ([[adr-12-glossary-and-localization]]); runtime carrier: PROJECT_SLUG ([[VARIABLES]]).
+SLUG = _derive_slug()
 
 
 def link_set(rel: str) -> list[str]:

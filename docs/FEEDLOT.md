@@ -1,16 +1,18 @@
 ---
 title: FEEDLOT
 type: reference
-status: active
+category: project
+use_case: understanding what the feedlot does and which app owns which fact
 created: 2026-07-21
-tags: [feedlot, domain, ssot]
+modified: 2026-08-04
+tags: [doc, feedlot, domain, ssot]
 ---
 
 # FEEDLOT — the farm-traceability domain
 
 > [!note] Scope of this doc
 > The code-facing SSOT of the **domain**: which apps exist and what each owns
-> ([[adr-49-domain-layer-and-growth-by-addition]] rule 5). Entities and their relations are
+> ([[adr-24-feedlot-domain]] rule 5). Entities and their relations are
 > [[FEEDLOT-DATA-MODEL]]; endpoints are `API-feedlot-additions.md` → [[API]]; the
 > objective is [[PRD]]. Force for every rule summarized here lives in the ADRs
 > this file links — never here.
@@ -53,7 +55,7 @@ the entities and their relations.
   ([[adr-28-animal-lifecycle-and-sanitary]], [[adr-40-sanitary-plan-schedule]]).
   **Not `health`** — that name is the template's `/api/health/` liveness app, and the
   collision was resolved by renaming this one ([[adr-28-animal-lifecycle-and-sanitary]]
-  decision 4).
+  rule 4).
 - `traceability` — `Establishment`, `TransitDocument`, `Caravana`: regulatory identity and
   movement ([[adr-38-senasa-traceability]]).
 
@@ -77,7 +79,7 @@ the entities and their relations.
   ([[adr-29-metrics-derivation]], [[adr-39-gross-margin-and-fx]]).
 - `expenses` — `ExpenseEvent`: extra charges (labor/fuel/machinery) billed to a client
   through the ledger seam, never a manual debit ([[adr-44-field-operational-roles]]
-  decision 6).
+  rule 6).
 - `inventory` — `InputType`, `InputStockMovement`; `weather` — `WeatherLog`
   ([[adr-37-inventory-and-weather]]).
 - `notifications` — `Notification`: the digest ([[adr-36-notifications-digest]]).
@@ -124,7 +126,7 @@ An immutable ledger. Debits from feeding/sanitary/services, credits from `Paymen
 adjustments. Sign: positive balance = client owes. No edits, no deletes — corrections
 are counter-entries. Every debit snapshots `unit_price` and `quantity` (historical price).
 
-### The costing seam ([[adr-49-domain-layer-and-growth-by-addition]] rule 4)
+### The costing seam ([[adr-24-feedlot-domain]] rule 4)
 
 A charge-bearing event reaches the account through the `(source_kind, source_id)` pair on
 `LedgerEntry`, never through a per-domain foreign key. Every domain above posts its charges
@@ -134,7 +136,7 @@ through that one pair — which is why `crops` and `machinery` were added withou
 ### Roles and the client portal ([[adr-44-field-operational-roles]], [[adr-45-lot-owner-assistant-access]])
 
 Six operative field roles are Django Groups; the matrix of who reads/writes which area
-lives in one file, `apps/users/roles.py` ([[adr-44-field-operational-roles]] decision 1).
+lives in one file, `apps/users/roles.py` ([[adr-44-field-operational-roles]] rule 1).
 `lot_owners` is a **client portal**: read-only and confined to the single `Client` bound
 to its `AccessRequest`, reaching exactly three client-keyed surfaces — metrics, the account,
 and the conversational assistant ([[adr-45-lot-owner-assistant-access]]). Reference market
