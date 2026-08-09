@@ -13,7 +13,7 @@ Every function that cannot honestly produce a number returns `None` plus a reaso
 never a zero or a guess. A missing metric is readable; a fabricated one is not.
 """
 
-from datetime import date as date_cls
+from datetime import date as date_cls, timedelta
 from decimal import Decimal
 
 from django.db.models import Case, DecimalField, F, Q, Sum, Value, When
@@ -27,12 +27,14 @@ from apps.breeding.models import (
     Service,
     Weaning,
 )
+from apps.expenses.models import ExpenseEvent
 from apps.feed.models import FeedingEvent
 from apps.genetics.models import Direction as MoveDir, SemenBatch, SemenMovement
 from apps.genetics.services import current_semen_stock
 from apps.ledger.models import Concept, Direction, LedgerEntry
 from apps.livestock.models import Animal, Death, Exit, Intake, Lot
 from apps.livestock.services import growth_series
+from apps.sanitary.models import HealthEvent
 
 ZERO = Decimal("0")
 
@@ -67,27 +69,36 @@ def herd_snapshot(*, client):
 
 # --- growth ------------------------------------------------------------------
 
-def kilos_gained(*, client, start=None, end=None):
+def kilos_gained(*, client, start=None, end=None, lot=None):
     """Kilos put on during the period, summed over every target of the client.
 
     Only segments whose ADG is calculable contribute (adr-28 rule 2): a lot whose
     head count moved between two readings is skipped rather than guessed. The
     result carries how many segments were skipped so the caller can tell "no
     growth" apart from "not measured".
+
+    `lot` narrows the sum to one lot — the same definition, a smaller scope, so
+    per-lot conversion divides by the same kilos the client-wide figure does
+    ([[adr-29-metrics-derivation]] rule 1).
     """
     lo, hi = _bounds(start, end)
     total = ZERO
     measured = skipped = 0
 
-    for animal in Animal.objects.filter(client=client):
-        series = [s for s in growth_series(animal=animal) if lo <= s["date"] <= hi]
-        gained, m, s_ = _sum_segments(series, head_factor=lambda row: 1)
-        total += gained
-        measured += m
-        skipped += s_
+    if lot is None:
+        for animal in Animal.objects.filter(client=client):
+            series = [s for s in growth_series(animal=animal) if lo <= s["date"] <= hi]
+            gained, m, s_ = _sum_segments(series, head_factor=lambda row: 1)
+            total += gained
+            measured += m
+            skipped += s_
 
-    for lot in Lot.objects.filter(client=client):
-        series = [s for s in growth_series(lot=lot) if lo <= s["date"] <= hi]
+    lots = Lot.objects.filter(client=client)
+    if lot is not None:
+        lots = lots.filter(pk=lot.pk if hasattr(lot, "pk") else lot)
+
+    for one in lots:
+        series = [s for s in growth_series(lot=one) if lo <= s["date"] <= hi]
         gained, m, s_ = _sum_segments(series, head_factor=lambda row: row["head_count"] or 0)
         total += gained
         measured += m
@@ -142,25 +153,148 @@ def _sum_segments(series, *, head_factor):
     return total, measured, skipped
 
 
-def kilos_fed(*, client, start=None, end=None):
+# --- growth series (one point per weighing) ----------------------------------
+
+def _mortality_between(*, lot, after, upto, weight_per_head):
+    """Kilos the lot lost to recorded deaths in `(after, upto]`.
+
+    Two bases, never mixed into one number. A `Death` that carried its own
+    `weight` is a FACT and lands in `recorded_kg`. One that did not is inferred
+    as `head × weight_per_head` of the PREVIOUS reading and lands in
+    `estimated_kg`, flagged as such. Neither ever reaches `adg` or
+    `kilos_gained` — those stay measured-only ([[adr-29-metrics-derivation]]
+    rule 2); this block explains a head-count drop, it does not repair it.
+    """
+    deaths = Death.objects.filter(lot=lot, date__gt=after, date__lte=upto)
+
+    recorded_kg = ZERO
+    estimated_kg = ZERO
+    recorded_head = 0
+    estimated_head = 0
+
+    for death in deaths:
+        head = death.head_count or 1
+        if death.weight is not None:
+            recorded_kg += death.weight
+            recorded_head += head
+        else:
+            estimated_head += head
+            if weight_per_head is not None:
+                estimated_kg += weight_per_head * Decimal(head)
+
+    head = recorded_head + estimated_head
+    if head == 0:
+        return None
+
+    # An estimate we could not actually compute must say so rather than read as zero.
+    unpriced = estimated_head > 0 and weight_per_head is None
+    return {
+        "dead_head": head,
+        "recorded_kg": recorded_kg,
+        "estimated_kg": estimated_kg,
+        "lost_kg": recorded_kg + estimated_kg,
+        "basis": (
+            "recorded" if estimated_head == 0
+            else "estimated" if recorded_head == 0
+            else "mixed"
+        ),
+        "not_calculable": "no_previous_weight_per_head" if unpriced else "",
+    }
+
+
+def growth_series_report(*, client, lot=None, start=None, end=None):
+    """Per-weighing growth for one lot, or for every target of the client.
+
+    Returns the readings themselves — the series the dashboard draws — rather
+    than the single total `kilos_gained` collapses them into. Each point keeps
+    the backend's own honesty: a segment the backend refuses to measure keeps
+    its `not_calculable` reason (adr-28 decision 2) instead of a guessed ADG.
+
+    Where that refusal is caused by a head-count drop that recorded deaths
+    explain, the point carries a SEPARATE `mortality` block quantifying the
+    kilos lost. That block is descriptive: it never feeds `adg`.
+    """
     lo, hi = _bounds(start, end)
-    return (
-        FeedingEvent.objects.filter(client=client, date__gte=lo, date__lte=hi).aggregate(
-            t=Sum("quantity")
-        )["t"]
-        or ZERO
-    )
+    lots = Lot.objects.filter(client=client)
+    if lot is not None:
+        lots = lots.filter(pk=lot.pk if hasattr(lot, "pk") else lot)
+
+    targets = []
+    for one in lots:
+        series = [s for s in growth_series(lot=one) if lo <= s["date"] <= hi]
+        points = []
+        previous = None
+        for row in series:
+            mortality_block = None
+            if previous is not None and row["head_count"] is not None:
+                dropped = (previous["head_count"] or 0) - (row["head_count"] or 0)
+                if dropped > 0:
+                    mortality_block = _mortality_between(
+                        lot=one,
+                        after=previous["date"],
+                        upto=row["date"],
+                        weight_per_head=previous["weight_per_head"],
+                    )
+            points.append({**row, "mortality": mortality_block})
+            previous = row
+
+        gained = target_kilos_gained(lot=one)
+        targets.append(
+            {
+                "kind": "lot",
+                "id": one.pk,
+                "code": one.code,
+                "head_count": one.head_count,
+                "points": points,
+                "kilos_gained": gained["kilos_gained"],
+                "segments_measured": gained["segments_measured"],
+                "segments_skipped": gained["segments_skipped"],
+            }
+        )
+
+    if lot is None:
+        for animal in Animal.objects.filter(client=client):
+            series = [s for s in growth_series(animal=animal) if lo <= s["date"] <= hi]
+            if not series:
+                continue
+            gained = target_kilos_gained(animal=animal)
+            targets.append(
+                {
+                    "kind": "animal",
+                    "id": animal.pk,
+                    "code": getattr(animal, "ear_tag", "") or str(animal.pk),
+                    "head_count": 1,
+                    "points": [{**row, "mortality": None} for row in series],
+                    "kilos_gained": gained["kilos_gained"],
+                    "segments_measured": gained["segments_measured"],
+                    "segments_skipped": gained["segments_skipped"],
+                }
+            )
+
+    return {"targets": targets}
 
 
-def conversion(*, client, start=None, end=None):
+def kilos_fed(*, client, start=None, end=None, lot=None):
+    lo, hi = _bounds(start, end)
+    qs = FeedingEvent.objects.filter(client=client, date__gte=lo, date__lte=hi)
+    if lot is not None:
+        qs = qs.filter(lot=lot)
+    return qs.aggregate(t=Sum("quantity"))["t"] or ZERO
+
+
+def conversion(*, client, start=None, end=None, lot=None):
     """Feed conversion: kg of feed per kg gained. The metric that justifies the system.
 
     Returns `None` when there is nothing honest to divide by — no growth measured,
     growth that came out flat or negative, or no feed recorded (same guard as
     `pen_conversion`).
+
+    `lot` scopes BOTH sides of the ratio to one lot: kilos fed to that lot over
+    kilos that lot gained. Scoping only one side would divide one lot's feed by
+    the whole client's growth.
     """
-    fed = kilos_fed(client=client, start=start, end=end)
-    growth = kilos_gained(client=client, start=start, end=end)
+    fed = kilos_fed(client=client, start=start, end=end, lot=lot)
+    growth = kilos_gained(client=client, start=start, end=end, lot=lot)
     gained = growth["kilos_gained"]
 
     if growth["segments_measured"] == 0:
@@ -235,24 +369,87 @@ def cost_breakdown(*, client, start=None, end=None):
     }
 
 
-def daily_cost(*, client, start=None, end=None):
-    """One row per day that had charges, broken down by concept."""
+BUCKETS = ("day", "week", "month")
+
+# The debit sources that can name a lot. The ledger holds no per-domain FK by
+# design ([[adr-49-domain-layer-and-growth-by-addition]] rule 4), so a lot is
+# reached only through
+# the generic `source_kind`/`source_id` pair back to the originating event.
+_LOT_ATTRIBUTABLE = (
+    ("feeding_event", FeedingEvent),
+    ("health_event", HealthEvent),
+    ("expense_event", ExpenseEvent),
+)
+
+
+def _bucket_key(day, bucket):
+    """The calendar bucket a day belongs to; weeks start Monday."""
+    if bucket == "week":
+        return day - timedelta(days=day.weekday())
+    if bucket == "month":
+        return day.replace(day=1)
+    return day
+
+
+def _lot_attribution(*, client):
+    """`(source_kind, source_id)` → `lot_id` for this client's attributable events."""
+    mapping = {}
+    for kind, model in _LOT_ATTRIBUTABLE:
+        for pk, lot_id in model.objects.filter(lot__client=client).values_list("id", "lot_id"):
+            mapping[(kind, pk)] = lot_id
+    return mapping
+
+
+def daily_cost(*, client, start=None, end=None, bucket="day", lot=None):
+    """Charges of the period, grouped by calendar day (default), week or month.
+
+    Bucketing only RE-GROUPS the same debits; it never re-derives them, so the
+    week total is the sum of its days and nothing else ([[adr-29-metrics-derivation]]
+    rule 1).
+
+    `lot` narrows to the debits whose originating event names that lot. Debits
+    that carry no lot at all — a bulk delivery, an account adjustment — are never
+    silently dropped: each bucket reports them as `unattributed`, so a per-lot
+    reading can be told apart from a complete one.
+    """
+    if bucket not in BUCKETS:
+        bucket = "day"
     lo, hi = _bounds(start, end)
+
+    attribution = _lot_attribution(client=client)
+    lot_id = (getattr(lot, "pk", lot)) if lot is not None else None
+
     rows = (
         LedgerEntry.objects.filter(
             account=client.account, direction=Direction.DEBIT, date__gte=lo, date__lte=hi
         )
-        .values("date", "concept")
-        .annotate(total=Sum("amount"))
+        .values("date", "concept", "amount", "source_kind", "source_id")
         .order_by("date")
     )
 
-    days = {}
+    buckets = {}
     for row in rows:
-        day = days.setdefault(row["date"], {"date": row["date"], "total": ZERO, "by_concept": {}})
-        day["by_concept"][row["concept"]] = row["total"]
-        day["total"] += row["total"]
-    return list(days.values())
+        key = _bucket_key(row["date"], bucket)
+        entry = buckets.setdefault(
+            key,
+            {"date": key, "bucket": bucket, "total": ZERO, "by_concept": {}, "unattributed": ZERO},
+        )
+        owner = attribution.get((row["source_kind"], row["source_id"]))
+        amount = row["amount"]
+
+        if owner is None:
+            entry["unattributed"] += amount
+            if lot_id is not None:
+                continue  # cannot be claimed for this lot, but it is reported above
+        elif lot_id is not None and owner != lot_id:
+            continue  # belongs to a different lot
+
+        entry["by_concept"][row["concept"]] = (
+            entry["by_concept"].get(row["concept"], ZERO) + amount
+        )
+        entry["total"] += amount
+
+    return [buckets[key] for key in sorted(buckets)]
 
 
 def account_evolution(*, client, start=None, end=None):

@@ -171,6 +171,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/KpiCard.svelte`
 - `frontend/src/lib/components/feedlot/LotBars.svelte`
@@ -199,9 +200,14 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 
 - `backend/apps/assistant/test_assistant_access.py`
 
+## [[adr-28-animal-lifecycle-and-sanitary]]
+
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
+
 ## [[adr-29-metrics-derivation]]
 
 - `frontend/src/lib/components/feedlot/CostDonut.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/KpiCard.svelte`
 - `frontend/src/lib/components/feedlot/LotBars.svelte`
@@ -427,6 +433,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/HealthEventForm.svelte`
 - `frontend/src/lib/components/feedlot/HerdTable.svelte`
@@ -1116,6 +1123,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `backend/apps/market/views.py`
 - `backend/apps/metrics/apps.py`
 - `backend/apps/metrics/services.py`
+- `backend/apps/metrics/test_growth_series_and_buckets.py`
 - `backend/apps/metrics/test_metrics.py`
 - `backend/apps/metrics/test_pen_conversion.py`
 - `backend/apps/metrics/test_reproduction_metrics.py`
@@ -1299,6 +1307,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/HealthEventForm.svelte`
 - `frontend/src/lib/components/feedlot/HerdTable.svelte`
@@ -1538,6 +1547,7 @@ Each heading is a live-doc SSOT; the list is every code file that declares itsel
 - `frontend/src/lib/components/feedlot/FeedlotShell.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotSidebar.svelte`
 - `frontend/src/lib/components/feedlot/FeedlotTopbar.svelte`
+- `frontend/src/lib/components/feedlot/GrowthChart.svelte`
 - `frontend/src/lib/components/feedlot/GrowthCostChart.svelte`
 - `frontend/src/lib/components/feedlot/HealthEventForm.svelte`
 - `frontend/src/lib/components/feedlot/HerdTable.svelte`
