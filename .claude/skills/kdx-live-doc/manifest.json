@@ -352,7 +352,7 @@
       ]
     },
     {
-      "_comment": "Per-file governance the generic globs above do not reach. Each entry was derived from the live-doc block that file already carried, so the linker reproduces the authored mapping instead of narrowing it (adr-17 rule 3 — the manifest owns the mapping; a block that disagrees is drift). Widening a file's governance is an edit here, then a re-run — never a hand-edited block.",
+      "_comment": "Per-file governance the generic globs above do not reach. Each entry was derived from the live-doc block that file already carried, so the linker reproduces the authored mapping instead of narrowing it (adr-17 rule 3 â€” the manifest owns the mapping; a block that disagrees is drift). Widening a file's governance is an edit here, then a re-run â€” never a hand-edited block.",
       "glob": "__never_matches__",
       "links": []
     },
@@ -457,7 +457,7 @@
       "glob": "frontend/src/lib/components/views/AsesorModuleView.svelte",
       "links": [
         "adr-22-showcase-ready-components",
-        "adr-24-feedlot-domain",
+        "adr-49-domain-layer-and-growth-by-addition",
         "FEEDLOT"
       ]
     },
@@ -465,7 +465,7 @@
       "glob": "frontend/src/lib/components/views/FeedStockView.svelte",
       "links": [
         "adr-22-showcase-ready-components",
-        "adr-24-feedlot-domain",
+        "adr-49-domain-layer-and-growth-by-addition",
         "FEEDLOT"
       ]
     },
@@ -481,14 +481,14 @@
       "glob": "frontend/src/lib/components/views/FeedlotClientsView.svelte",
       "links": [
         "adr-22-showcase-ready-components",
-        "adr-24-feedlot-domain"
+        "adr-49-domain-layer-and-growth-by-addition"
       ]
     },
     {
       "glob": "frontend/src/lib/components/views/FeedlotModuleView.svelte",
       "links": [
         "adr-22-showcase-ready-components",
-        "adr-24-feedlot-domain",
+        "adr-49-domain-layer-and-growth-by-addition",
         "FEEDLOT"
       ]
     },
@@ -496,7 +496,7 @@
       "glob": "frontend/src/lib/components/views/GastosModuleView.svelte",
       "links": [
         "adr-22-showcase-ready-components",
-        "adr-24-feedlot-domain",
+        "adr-49-domain-layer-and-growth-by-addition",
         "FEEDLOT"
       ]
     },
@@ -511,7 +511,7 @@
       "glob": "frontend/src/lib/components/views/MixerModuleView.svelte",
       "links": [
         "adr-22-showcase-ready-components",
-        "adr-24-feedlot-domain",
+        "adr-49-domain-layer-and-growth-by-addition",
         "FEEDLOT"
       ]
     },
@@ -527,7 +527,7 @@
       "glob": "frontend/src/lib/components/views/RationServeModuleView.svelte",
       "links": [
         "adr-22-showcase-ready-components",
-        "adr-24-feedlot-domain",
+        "adr-49-domain-layer-and-growth-by-addition",
         "FEEDLOT"
       ]
     },
