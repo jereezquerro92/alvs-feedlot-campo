@@ -1,53 +1,86 @@
 ---
 title: adr-38-senasa-traceability
 type: adr
-category: backend
-use_case: load an establishment or its RENSPA, register a DT-e, tag an animal with a caravana, read caravana coverage
+status: active
 created: 2026-07-25
-modified: 2026-08-04
 tags: [adr, feedlot, traceability, senasa, renspa, dte, caravana, phase-11]
 ---
 
-# ADR-38 — SENASA Traceability: RENSPA, DT-e, and caravana
+# ADR-38 — SENASA traceability: RENSPA, DT-e and ear tag
 
-## CONTEXT
+**Context:** grows by addition ([[adr-49-domain-layer-and-growth-by-addition]]): a new
+`traceability` app on top of the spine, without touching `livestock` or the ledger. Reuses the
+event-sourced posture of [[adr-49-domain-layer-and-growth-by-addition]] rule 3 and the "a
+catalog is edited, an event is immutable" precedent of [[adr-33-feedyard-operating-loop]]
+decision 5. Rules only; the entities live in [[FEEDLOT-DATA-MODEL]].
 
-> Livestock movement is documented with SENASA: each establishment has its RENSPA, each transit its DT-e, and each animal its caravana. The `traceability` app records those three facts without touching `livestock` or the ledger.
+## Context
 
-## ASSERTIONS
+Cattle movement in Argentina is documented before SENASA: every establishment has a
+**RENSPA**, every transfer of animals travels with a **DT-e** (electronic transit document)
+linking an origin RENSPA to a destination one, and every animal carries its official
+individual identification **ear tag** (`Caravana`). Today the system knows what an animal eats
+and how much it weighs, but not where it came from nor under which document — there is no
+sanitary traceability. The `traceability` app is added with those three facts.
 
-1. `Establishment` —an establishment with its `renspa`— is an editable catalogue with full CRUD. `TransitDocument` and `Caravana` are dated facts: `list`/`retrieve`/`create`, no `update` or `destroy` ([[adr-24-feedlot-domain]] rule 3); a correction or re-identification is a new record.
-2. `TransitDocument` records `dte_number`, origin and destination as FK to `Establishment`, date, `category`, `head_count`, and optionally the `lot` that travelled. It does not post a ledger entry: a transit is a sanitary documentary fact, not a charge.
-3. `register_transit` rejects in the service —not in the view— an inactive establishment at origin or destination, a non-positive `head_count`, an origin equal to the destination, and a duplicate `dte_number`. Late loading with a retroactive date is accepted.
-4. `Caravana` links a unique `official_number` —unique at the database level— to an `Animal`, with its `assigned_date`. It is registered on an active animal; a dead, sold, or departed animal cannot be tagged.
-5. `apps.metrics` derives `caravana_coverage`: for a client's active livestock, how many head have a caravana and how many do not. With no active animals it returns `null` with its reason, never a zero ([[adr-29-metrics-derivation]] rule 2).
-6. `livestock` is not refactored: `Caravana` references the existing `Animal` and does not add a field to it ([[adr-32-multi-rubro-assets]] rule 2). The app adds no environment variables: there is no integration with the SENASA system in this cut.
+## Decisions
 
-## FORBIDDEN
+### 1. The RENSPA is an editable catalog; the DT-e and the ear tag are immutable
 
-- **NEVER** duplicate an `official_number` (rule 4). The caravana is permanent individual identity, and duplicating it breaks the traceability it exists to guarantee.
-- **NEVER** post a ledger entry for a transit (rule 2). The DT-e is traceability, not economics; linking it to the ledger conflates two distinct questions.
-- **NEVER** edit an issued DT-e or a placed caravana (rule 1). They are facts; the correction is a new record.
-- **NEVER** validate the transit in the view (rule 3). The rule lives in the service, which view, admin, and command all share.
-- **NEVER** report 0% coverage when there is no active livestock (rule 5). They are opposite situations and a zero conflates them.
+`Establishment` (an establishment with its `renspa`) is master data: a ModelViewSet with full
+CRUD — "loading establishments" is creating rows. `TransitDocument` (the DT-e) and `Caravana`
+are dated facts: list/retrieve/create, without update or destroy (adr-49 rule 3). A correction
+to a DT-e or a re-identification is a new record.
 
-## REJECTED
+*Why:* an establishment has state that gets corrected (it is retired, it is renamed); an
+issued transit document and a placed ear tag are facts that are not rewritten.
 
-- **A `caravana` field on `Animal`** — the official identification as a column on the animal. Rejected by rule 6: the extraction looks forward and `livestock` is not touched; the dated record also preserves when it was placed.
-- **Integrating DT-e issuance or lookup with SENASA** — talking to the real system. Explicitly out of scope for this cut, which records the document; integration enters as a future addition with its own change.
-- **Re-tagging due to tag loss** — a flow for replacing a caravana. Not modelled in this phase; enters explicitly when the case arises, not as a side effect of the uniqueness constraint.
+### 2. The DT-e links two establishments by their RENSPA, and does not touch the ledger
 
-## RELATED
+`TransitDocument` records `dte_number`, `origin`/`destination` (FK to `Establishment`), date,
+`category`, `head_count` and optionally the `lot` that travelled. It posts no entry: a transit
+is a sanitary documentary fact, not a charge. Charging remains exclusively the ledger's via
+`feed` (adr-25).
 
-### related adrs
+*Why:* a single charging path. The DT-e is traceability, not economics; tying it to the ledger
+would conflate two distinct questions.
 
-- [[docs/adrs/adr-24-feedlot-domain]] — rule 3, editable catalogue and immutable event
-- [[docs/adrs/adr-33-feedyard-operating-loop]] — rule 5, the same catalogue/event precedent
-- [[docs/adrs/adr-32-multi-rubro-assets]] — rule 2, the forward extraction
-- [[docs/adrs/adr-29-metrics-derivation]] — rule 2, the honest gap in coverage
+### 3. The DT-e validates in the service, not in the view
 
-### related files
+`register_transit` rejects, in the **service**, an inactive `Establishment` at origin or
+destination, a non-positive `head_count`, an origin equal to the destination and a duplicate
+`dte_number`. Late entry with a retroactive date is accepted (the same field norm as adr-28).
 
-- [[docs/FEEDLOT-DATA-MODEL]] — `Establishment`, `TransitDocument`, `Caravana`
-- [[docs/GLOSSARY-feedlot-additions]] — RENSPA, DT-e, caravana
-- [[docs/API]] — the traceability routes
+*Why:* business rules live in the service, the single write point, so that view, admin and
+command share the same validation.
+
+### 4. The ear tag identifies an individual animal and is unique
+
+`Caravana` links a unique `official_number` to an `Animal` with its `assigned_date`. It is
+recorded when placed on an active animal; a dead/sold/departed animal is not tagged. The
+uniqueness of `official_number` is enforced at the database level.
+
+*Why:* the official ear tag is permanent individual identity; duplicating it would break the
+traceability it exists to guarantee. A physical re-tagging (lost tag) is an explicit future
+addition, not part of this phase.
+
+### 5. Ear-tag coverage is a derived metric, honest about the gap
+
+`apps.metrics` gains `caravana_coverage`: over a client's **active** cattle, how many head
+have an official ear tag and how many do not. With no active animals the coverage is `null`
+with its reason, never a filler zero (adr-29 rule 2).
+
+*Why:* "0% coverage" and "there is no cattle to tag" are opposite situations; a zero conflates
+them, the explicit gap distinguishes them.
+
+## Consequences
+
+- The backend enters only through [[API]] (adr-03) and is born through the [[TDD]] flow
+  (adr-07).
+- No environment variables are added: the app is internal data, with no integration with
+  SENASA's system in this phase — real DT-e issuance/lookup against SENASA is an explicit
+  future addition, not part of this cut.
+- `livestock` is not refactored: the `Caravana` references the existing `Animal`, it does not
+  add a field to `Animal` (the extraction looks forward, adr-32 rule 2).
+- Any change to rules 1–5 is semantic and MUST supersede this ADR
+  ([[adr-00-adr-doctrine]] rule 4).

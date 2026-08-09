@@ -1,56 +1,88 @@
 ---
 title: adr-35-conversational-assistant
 type: adr
-category: backend
-use_case: ask in natural language about a client, add a turn or a conversation, touch the assistant's snapshot or inference client
+status: active
 created: 2026-07-25
-modified: 2026-08-04
 tags: [adr, feedlot, assistant, generative, chatbot, phase-8]
 ---
 
-# ADR-35 — The conversational assistant is the bounded generating tier
+# ADR-35 — the conversational assistant is the generating tier, bounded
 
-## CONTEXT
+**Context:** activates the generating-tier seam that [[adr-15-chatbot-two-tier]] rule 9 left
+open; reuses the bounded generative precedent of [[adr-27-advisors-generative]] and the
+inference pattern of [[adr-31-advisors-implementation]].
 
-> Querying a client's data in natural language, multi-turn, and receiving a grounded response. `assistant` is the generating tier of [[adr-15-chatbot-two-tier]]: free prose, read-only forever, permanently disjoint from the router that chooses.
+## Context
 
-## ASSERTIONS
+The router (the router phase) is the tier that **chooses**: closed enum, zero generation,
+holding actuator rights. The advisors (Phase 5) are one-shot **report** generation per role.
+What is missing is the surface every competitor has: **asking the client's data in natural
+language** and getting a grounded answer — multi-turn, not a closed report. That is the
+`assistant` app.
 
-1. The assistant produces analytical prose about a client's data and never executes an action, posts a ledger entry, or changes domain state. It is the generating tier of [[adr-15-chatbot-two-tier]] rule 1: read-only, forever. Triggering an action would mean re-entering through the router with its closed menu (rule 4 of that ADR), a path this phase leaves out of scope.
-2. Each turn reasons only over an `input_snapshot` that the backend builds for a client ([[adr-27-advisors-generative]] rule 2). The assistant does not query the database, does not read another client, and does not execute anything; the snapshot is built in the service from the conversation's `client` and is not received pre-built from outside ([[adr-31-advisors-implementation]] rule 2).
-3. The snapshot is built with `apps.advisors.snapshot.build_snapshot`, which reads `apps.metrics`. The assistant, the advisor, and the chart the client sees all read the same numbers and cannot contradict each other. If the conversion comes out as "not calculable" on the dashboard, it comes out the same here.
-4. A `Conversation` is a thread per client and each `Message` of role `assistant` persists its `input_snapshot`, `model_id`, `tokens`, and `latency_ms`. Reading a message does not re-infer: it shows exactly what data the model saw in each response.
-5. `AssistantBedrockClient` (real, `converse`, temperature 0.3) and `MockAssistantClient` (deterministic, no network) are selected in `get_assistant_client`, the sole selection point, gated by DEBUG exactly like the router and advisors. A non-DEBUG process can only construct the real client; tests run against the mock.
-6. Conversations and messages expose `list`/`retrieve`/`create`, no `update` or `destroy` ([[adr-24-feedlot-domain]] rule 3): a turn is a dated fact and a correction is another turn.
-7. Inference follows the rules in force: async with `sync_to_async` over `boto3` ([[adr-16-async-mandatory]] rule 4), over Bedrock. `ASSISTANT_BEDROCK_MODEL_ID` is registered in [[VARIABLES]] before being read ([[adr-51-api-and-backend]] rule 7) and reuses `BEDROCK_REGION`.
-8. This is a capability layer, not a doctrine change: Cognito remains the sole authenticator ([[adr-10-auth]]), [[CACHE]] gains no server ([[adr-06-cache]]), and the router remains the sole holder of actuator rights.
+`assistant` is the tier that **generates** of [[adr-15-chatbot-two-tier]]: it produces free
+text and is **read-only forever**. It is not a relaxation of the router; it is the other
+half, permanently disjoint (adr-15 rule 1).
 
-## FORBIDDEN
+## Decisions
 
-- **NEVER** grant the assistant actuator rights (rule 1). A tier that both generates prose and executes actions reopens exactly the channel that [[adr-15-chatbot-two-tier]] exists to close.
-- **NEVER** accept a snapshot pre-built from outside (rule 2). That is the path by which another client's data would enter the turn.
-- **NEVER** give the assistant a path to the database (rule 2). The snapshot is all it sees, and that is where the barrier is verified.
-- **NEVER** re-infer when reading a message (rule 4). The record would no longer say what the model saw when it responded.
-- **NEVER** edit or delete a turn (rule 6). A correction is another turn.
+### 1. The assistant generates text and NEVER acts
 
-## REJECTED
+`assistant` produces analytical prose about a client's data and never executes an action,
+never posts an entry, never changes domain state. It is the generating tier of adr-15 rule
+1: read-only, forever. If one day it wants to trigger an action, it **re-enters through the
+router** with its closed menu (adr-15 rule 4) — a path this phase does not build and
+explicitly leaves out of scope.
 
-- **A single tier that chooses and generates** — an assistant with access to the router's action menu. Rejected outright: it is the merge that [[adr-15-chatbot-two-tier]] rule 1 declares permanently forbidden.
-- **Building the router re-entry in this phase** — the path by which the assistant would request an action with the menu closed. Explicitly out of scope; recorded as a seam, not a hidden debt.
-- **Defining assistant-specific metrics** — numbers calculated for the conversation. Rejected by rule 3: the assistant and the dashboard must read the same source.
+*Why:* the boundary between choosing and generating is a permanent invariant of adr-15, not
+a transitional arrangement. A tier that generates prose and also acts reopens exactly the
+channel that ADR exists to close.
 
-## RELATED
+### 2. Per-client scope is a hard barrier, traced from the advisors
 
-### related adrs
+Every assistant turn reasons **only** over an `input_snapshot` the backend assembles for ONE
+client (adr-27 rule 2). The assistant does not query the database, does not read another
+client, executes nothing. The snapshot is built in the service with the conversation's
+`client`; it is not received pre-assembled from outside (adr-31 rule 2).
 
-- [[docs/adrs/adr-15-chatbot-two-tier]] — the permanent disjunction between choosing and generating
-- [[docs/adrs/adr-27-advisors-generative]] — the bounded generative precedent and per-client scope
-- [[docs/adrs/adr-31-advisors-implementation]] — the snapshot and inference client this replicates
-- [[docs/adrs/adr-45-lot-owner-assistant-access]] — who can reach these routes and with what scope
-- [[docs/adrs/adr-16-async-mandatory]] — rule 4, how Bedrock is called
+### 3. One single definition of each metric
 
-### related files
+The snapshot is assembled with `apps.advisors.snapshot.build_snapshot`, which reads
+`apps.metrics` (Phase 3). The assistant, the advisor and the chart the client sees read the
+same numbers — they cannot contradict each other because they are the same source (adr-31
+rule 3). If conversion comes out "not calculable" on the dashboard, it comes out the same for
+the assistant.
 
-- [[docs/CHATBOT]] — the two tiers and the boundary between them
-- [[docs/VARIABLES]] — `ASSISTANT_BEDROCK_MODEL_ID` and `BEDROCK_REGION`
-- [[docs/API]] — the conversations and messages routes
+### 4. Every assistant turn is an auditable record
+
+A `Conversation` is a thread per client; every `Message` with role `assistant` persists its
+`input_snapshot`, `model_id`, `tokens` and `latency_ms`. Reading a message does **not**
+re-run inference (adr-27 rule 3). One can see exactly what data the model saw in each answer.
+
+### 5. An inference client traced from the router and the advisors
+
+`AssistantBedrockClient` (real, `converse`, temperature 0.3 — it generates prose) and
+`MockAssistantClient` (deterministic, no network) with `get_assistant_client` as the single
+selection point, gated by DEBUG exactly as the router (adr-15) and the advisors (adr-31 rule
+4) are. A non-DEBUG process can only build the real client; no setting forces the mock into a
+deploy. The tests run against the mock.
+
+### 6. Editable catalog, immutable events
+
+A `Conversation` is created and listed; `Message`s are created and read —
+list/retrieve/create, without update or destroy (adr-49 rule 3). A turn is a dated fact: a
+correction is another turn, not editing the past.
+
+## Consequences
+
+- The backend enters only through [[API]] (adr-03) and is born through the [[TDD]] flow
+  (adr-07).
+- Inference follows the rules in force: async ([[adr-16-async-mandatory]] rule 4,
+  `sync_to_async` over `boto3`, never `aiobotocore`), on Bedrock, gated by DEBUG.
+  `ASSISTANT_BEDROCK_MODEL_ID` enters [[VARIABLES]] before it is read
+  ([[adr-03-api-and-backend]] rule 7); it reuses `BEDROCK_REGION`.
+- This is a capability layer, not a doctrine change (the adr-13/adr-27 precedent): Cognito
+  remains the sole authenticator ([[adr-10-auth]]); [[CACHE]] gains no cache server
+  ([[adr-06-cache]]); the router remains the only holder of actuator rights.
+- Any change to rules 1–5 is semantic and MUST supersede this ADR
+  ([[adr-00-adr-doctrine]] rule 4).

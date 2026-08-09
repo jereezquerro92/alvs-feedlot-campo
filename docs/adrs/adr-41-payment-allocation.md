@@ -1,51 +1,92 @@
 ---
 title: adr-41-payment-allocation
 type: adr
-category: backend
-use_case: allocate a payment against charges, read the outstanding amount per charge, correct a wrong allocation
+status: active
 created: 2026-07-25
-modified: 2026-08-04
 tags: [adr, feedlot, ledger, payment, allocation, imputation, phase-4a]
 ---
 
-# ADR-41 — Payment Allocation Against Charges
+# ADR-41 — allocation of payments to charges
 
-## CONTEXT
+**Context:** implements the item [[adr-25-account-ledger]] rule 7 explicitly deferred
+("Explicit payment-to-charge imputation, if needed, is a later addition with its own model —
+never by mutating entries"). It is an **addition**, not a supersession: rule 7 remains true —
+the allocation arrives with its own model and never mutates an entry. Rules only; the entities
+live in [[FEEDLOT-DATA-MODEL]].
 
-> Which charges a payment settled. The credit already moved the total balance when it was posted; the allocation is a separate annotation that classifies that credit against the debits, without touching a single ledger entry.
+## Context
 
-## ASSERTIONS
+The ledger (adr-25) records debits (charges) and credits (payments) and derives the total
+balance as Σ debits − Σ credits. A `Payment` posts a credit that lowers the **total** balance,
+but so far nothing says *which charges* that payment settled. Rule 7 foresaw that if one day
+that allocation is needed, it enters with its own model, without touching the entries. This
+phase builds it.
 
-1. `PaymentAllocation` links a `Payment` to a debit `LedgerEntry` with an `amount`. It is not a ledger entry, it does not post to the ledger, and it does not move the total balance —that already moved with the payment credit ([[adr-25-account-ledger]] rule 7)—. No `LedgerEntry` is edited or deleted ([[adr-25-account-ledger]] rule 1).
-2. `impute_payment` rejects in the service: an `entry` that is not a debit of the same account as the payment, a non-positive `amount`, an allocation that would cause a payment's allocated total to exceed its amount, and one that would cause the allocated total against a debit to exceed its amount.
-3. The default policy is FIFO: `auto_impute_payment_fifo` allocates against outstanding debits from oldest to newest, until the payment or the charges are exhausted. An explicit allocation —a list of `(entry, amount)`— takes precedence when the operator decides on a different distribution.
-4. `outstanding_charges(account)` derives for each debit how much has been allocated to it and how much remains outstanding. No `paid` or `outstanding` field is stored on `LedgerEntry`, the same discipline as the balance ([[adr-25-account-ledger]] rule 2).
-5. `PaymentAllocation` exposes `list`/`retrieve`/`create`, no `update` or `destroy` ([[adr-24-feedlot-domain]] rule 3). A wrong allocation is corrected with another allocation, never by editing the row.
-6. Allocating does not change the total balance: it is classifying an already-posted credit, not charging again. A client with a zero balance and all charges allocated, and another with a zero balance and nothing allocated, owe exactly the same amount.
+## Decisions
 
-## FORBIDDEN
+### 1. The allocation is its own model and does NOT touch any entry
 
-- **NEVER** reduce the `amount` of a debit when collecting it (rule 1). It rewrites the past, which is precisely what the ledger doctrine prohibits.
-- **NEVER** allocate across different accounts (rule 2). One client's payment does not settle another client's charge.
-- **NEVER** over-allocate a payment or a charge (rule 2). A payment cannot settle more than its amount, nor can a charge be settled above its value.
-- **NEVER** store a `paid` or `outstanding` field (rule 4). It falls out of sync with the allocations as soon as one is added.
-- **NEVER** edit an allocation (rule 5). The correction is another allocation.
+`PaymentAllocation` links a `Payment` to a **debit** `LedgerEntry` with an `amount`. It is not
+a `LedgerEntry`, it posts nothing to the ledger and it does not move the total balance — that
+already moved when the payment posted its credit (adr-25 rule 7). It is a bookkeeping note
+saying "of this payment, this much settles this charge". No `LedgerEntry` is ever edited or
+deleted (adr-25 rule 1, intact).
 
-## REJECTED
+*Why:* the total balance is one thing (Σ debits − Σ credits, adr-25 rule 2) and allocation to
+charges is another. Mixing them — for instance by lowering a debit's `amount` when it is
+collected — would rewrite the past, exactly what the ledger doctrine forbids.
 
-- **Allocating by mutating the debit** — subtracting from the charge what is being paid. Flatly rejected by rule 1: it would be the ledger rewriting itself.
-- **Leaving the default policy unfixed** — letting each caller choose its allocation order. Rejected by rule 3: fixing FIFO in the ADR prevents multiple implicit and unauditable policies from appearing.
-- **Explicit counter-allocation in this cut** — a mode for voiding an allocation with a dedicated negative amount. Deferred: this phase delivers positive allocation and the correction enters with its own change.
+### 2. The allocation is validated, and never over-allocates
 
-## RELATED
+`impute_payment` rejects, in the **service**: an `entry` that is not a debit of the payment's
+own account; a non-positive `amount`; an allocation that would make a payment's allocated total
+exceed its `amount`; or one that would make the amount allocated against a debit exceed the
+debit's `amount`. A `LedgerEntry` and a `Payment` from different accounts are not allocated to
+each other.
 
-### related adrs
+*Why:* a payment cannot settle more than it is, nor can a charge end up settled beyond its
+value. The validation lives in the service, the single write point, so that view, admin and
+command share the same rule.
 
-- [[docs/adrs/adr-25-account-ledger]] — rules 1, 2, and 7, the immutable entry, the derived balance, and the payment
-- [[docs/adrs/adr-24-feedlot-domain]] — rule 3, the immutable fact
-- [[docs/adrs/adr-29-metrics-derivation]] — rule 4, why a payment is not a cost
+### 3. The default policy is FIFO; an explicit one wins
 
-### related files
+`auto_impute_payment_fifo` allocates a payment against the account's outstanding debits, oldest
+to newest, until the payment or the charges run out. It is the default policy and it is
+declared here (it is not left "pending confirmation" like the feed split of adr-25 rule 5). An
+explicit allocation — a list of `(entry, amount)` — takes priority and is used when the
+operator decides a different split.
 
-- [[docs/FEEDLOT-DATA-MODEL]] — `PaymentAllocation`, `Payment`, `LedgerEntry`
-- [[docs/API]] — the allocation and outstanding-per-charge routes
+*Why:* fixing the default policy in the ADR keeps each caller from inventing its own. FIFO is
+the usual accounting convention (the oldest charge is settled first) and it is auditable; the
+explicit path covers the case where the business wants something else.
+
+### 4. The outstanding amount per charge is a derivation, not a field
+
+`outstanding_charges(account)` derives, for each debit of the account, how much was allocated
+to it (Σ `PaymentAllocation.amount`) and how much remains outstanding (`amount` − allocated).
+No `paid` or `outstanding` field is stored on `LedgerEntry`.
+
+*Why:* the same discipline as the balance (adr-25 rule 2): the outstanding amount is derived
+from the facts, never denormalized as editable truth. A mutable `paid` field would drift out of
+sync with the allocations.
+
+### 5. The allocation is an immutable fact: it is created and read
+
+`PaymentAllocation` exposes `list`/`retrieve`/`create` — without `update` or `destroy` (adr-49
+rule 3). A mistaken allocation is corrected with another allocation (a counter-allocation with
+a negative `amount` offsets it), never by editing the row. The explicit counter-allocation, if
+needed, is a future addition with its own change — this phase delivers the positive allocation.
+
+*Why:* the same event-sourced posture as the rest of the system. A dated fact is not rewritten.
+
+## Consequences
+
+- The backend enters only through [[API]] (adr-03) and is born through the [[TDD]] flow
+  (adr-07).
+- `PaymentAllocation` is the only new model; `LedgerEntry`, `Payment` and the balance are not
+  refactored. The allocation composes on top of the ledger, it does not reform it.
+- The client's total balance does **not** change by allocating: allocating is classifying an
+  already-posted credit against charges, not charging again. A client with balance 0 and all
+  their charges allocated, and one with balance 0 and nothing allocated, owe the same total.
+- Any change to rules 1–5 is semantic and MUST supersede this ADR
+  ([[adr-00-adr-doctrine]] rule 4).

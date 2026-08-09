@@ -1,52 +1,86 @@
 ---
 title: adr-34-pen-placement
 type: adr
-category: backend
-use_case: move livestock between pens, read pen occupancy or head count, attribute an animal to a pen on a date
+status: active
 created: 2026-07-25
-modified: 2026-08-04
 tags: [adr, feedlot, feedyard, pens, placement, phase-7b]
 ---
 
-# ADR-34 — Livestock placement in pens (`PenPlacement`)
+# ADR-34 — cattle placement in pens (`PenPlacement`)
 
-## CONTEXT
+**Context:** completes the deferral of [[adr-33-feedyard-operating-loop]] decision 7 (the
+per-pen close needs to know which cattle were in the pen). Reuses the animal/lot XOR
+constraint of [[adr-26-livestock-individual-and-lot]] and the event-sourced posture of
+[[adr-49-domain-layer-and-growth-by-addition]]. Rules only; the entities live in
+[[FEEDLOT-DATA-MODEL]].
 
-> Where each animal is: the missing fact that lets a pen be something more than a label on the feeding. Recorded as a dated movement, with occupancy derived from those movements.
+## Context
 
-## ASSERTIONS
+Phase 7 gave the pen (`Pen`), the recipe (`Ration`), the plan (`LoadingOrder`) and the bunk
+reading (`BunkScore`), but not where each animal is. Without that, the pen is a label on the
+`FeedingEvent` and nothing more: there is no occupancy, no head per pen, no basis for a
+per-pen close. The missing fact is added — **where the cattle are** — without touching how
+charging works and without rewriting the stable domain.
 
-1. `PenPlacement` records a dated movement of an `Animal` or a `Lot` into (`direction=in`) or out of (`direction=out`) a `Pen`. Current location and occupancy are derived from those events and are never stored as an editable field on `Pen` or `Animal` ([[adr-24-feedlot-domain]] rule 3).
-2. A `PenPlacement` points to an `Animal` or a `Lot`, never both and never neither: `CHECK` with two nullable FKs, identical to the lifecycle events ([[adr-26-livestock-individual-and-lot]] rule 3). For a lot, `head_count` allows moving a subset; an individual animal is not fractioned.
-3. `PenPlacement` posts no ledger entry: moving livestock between pens is internal logistics, not a delivered input. Charging stays exclusively in `feed` ([[adr-25-account-ledger]] rule 4), as throughout `feedyard` ([[adr-33-feedyard-operating-loop]] rule 1).
-4. `register_placement` rejects at the service layer —not at the view— a `Pen` with `status=inactive` and an `Animal` that is not `active`: dead, sold, or discharged animals cannot be placed. Late-entry with a backdated date is accepted as long as the pen remains active.
-5. `apps.metrics` derives per pen the current head count, heads entering and leaving in the period, and kilos fed. Pen conversion is completed by [[adr-42-pen-conversion-honest-cut]], which uses these events to attribute weight gain.
-6. `Pen` has no FK to client: a pen houses livestock from multiple clients, and it is the placement that links each head to its pen and —through the animal or lot— to its owner.
+## Decisions
 
-## FORBIDDEN
+### 1. Placement is an immutable event, not a state field
 
-- **NEVER** store location as a mutable field on `Animal` or `Pen` (rule 1). A feedlot moves livestock constantly, and a field would lose which pen the animal came from and how long it was there.
-- **NEVER** post a ledger entry for a pen movement (rule 3). Location is management information, not an economic fact.
-- **NEVER** place an animal that is not active (rule 4). Dead, sold, or discharged animals do not occupy a pen.
-- **NEVER** validate the pen or the animal in the view (rule 4). The rule lives in the service, the sole write point.
-- **NEVER** link a pen to a client (rule 6). The pen belongs to the feedlot and houses livestock from multiple owners simultaneously.
+`PenPlacement` records a dated movement of an `Animal` or a `Lot` into (`direction=in`) or
+out of (`direction=out`) a `Pen`. Current placement and occupancy are **derived** from those
+events; they are never stored as an editable field on `Pen` or on `Animal` (the same posture
+as adr-49 rule 3, adr-26 rule 4).
 
-## REJECTED
+*Why:* a feedlot moves cattle between pens all the time. A mutable `Animal.pen` field would
+lose the history — which pen it came from, how long it stayed. The event preserves it and
+makes the per-pen close auditable.
 
-- **A mutable `Animal.pen` field** — location as state, simpler to read. Rejected by rule 1: it loses the entire history, which is precisely what makes the pen close auditable.
-- **A polymorphic "livestock unit" table** — a single target for the placement. Rejected for the same reason as [[adr-26-livestock-individual-and-lot]] rule 3: indirection on every query in exchange for nothing.
-- **Pen conversion in this phase** — closing gain alongside occupancy. Deferred for metric honesty and later resolved by [[adr-42-pen-conversion-honest-cut]], which attributes only clean intervals.
+### 2. Exactly one target, at the database level
 
-## RELATED
+A `PenPlacement` points to an `Animal` OR a `Lot`, never both and never neither — a `CHECK`
+constraint with two nullable FKs, identical to the one on lifecycle events (adr-26 rule 3).
+For an individual animal the movement is one head; for a lot, `head_count` allows moving a
+part.
 
-### related adrs
+*Why:* reusing the already-proven shape avoids a polymorphic table and keeps the query
+direct. A lot is moved partially in practice; an animal is not fractioned.
 
-- [[docs/adrs/adr-33-feedyard-operating-loop]] — the phase that left the pen without placed livestock
-- [[docs/adrs/adr-26-livestock-individual-and-lot]] — rule 3, the XOR this event reuses
-- [[docs/adrs/adr-42-pen-conversion-honest-cut]] — what is derived from these movements
-- [[docs/adrs/adr-29-metrics-derivation]] — the explicit gap instead of a fabricated number
+### 3. It does not touch the ledger
 
-### related files
+`PenPlacement` posts no entry. Moving cattle between pens is neither an input delivered nor
+a charge — it is internal logistics. Charging stays exclusively in `feed` (adr-25 rule 4),
+like all the rest of `feedyard` (adr-33 decision 1).
 
-- [[docs/FEEDLOT-DATA-MODEL]] — `PenPlacement` and `Pen`
-- [[docs/API]] — the placement routes
+*Why:* a single charging path. Placement is management information, not an economic fact.
+
+### 4. An inactive pen and a non-active animal reject the entry, in the service
+
+`register_placement` rejects, in the **service** (not in the view), a `Pen` with
+`status=inactive` and an `Animal` that is not `active` (dead/sold/departed is not placed).
+Late entry with a retroactive date is accepted while the pen is still active — the same rule
+as adr-28 for weighings and sanitary events.
+
+*Why:* business rules live in the service, the single write point, so that the view, the
+admin and a command share the same validation.
+
+### 5. This phase's per-pen close is occupancy, not gain
+
+`apps.metrics` gains a per-pen report: current occupancy (head), head in/out in the period
+and kilos fed to the pen. **Per-pen conversion** (kg produced ÷ kg fed) stays deferred:
+attributing weighings to the stretch an animal spent in a pen is a separate problem, and a
+number without that attribution would be invented (adr-29 rule 2). What is affirmable today
+is delivered; per-pen conversion enters when the attribution exists.
+
+*Why:* metric honesty. Occupancy can be affirmed from the placement events; per-pen
+conversion cannot, yet.
+
+## Consequences
+
+- The backend enters only through [[API]] (adr-03) and is born through the [[TDD]] flow
+  (adr-07).
+- The only migration is the new `PenPlacement` table in `feedyard`; nothing outside the app,
+  nothing in `ledger`.
+- `Pen` still has no client FK: a pen may host cattle from several clients, and it is the
+  placement that ties each head to its pen and its owner (via the animal/lot).
+- Any change to rules 1–5 is semantic and MUST supersede this ADR
+  ([[adr-00-adr-doctrine]] rule 4).

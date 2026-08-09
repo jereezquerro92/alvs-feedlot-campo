@@ -1,57 +1,132 @@
 ---
 title: adr-44-field-operational-roles
 type: adr
-category: backend
-use_case: gate an endpoint by role, edit the permission matrix, link a user to their client, open a route to the lot-owner portal
+status: active
 created: 2026-07-27
-modified: 2026-08-04
-tags: [adr, rbac, auth, roles, feedlot]
+tags: [adr, rbac, auth, roles, feedlot, phase-users]
 ---
 
-# ADR-44 — The six field operational roles and per-client scoping
+# ADR-44 — the six field operational roles and per-client scoping
 
-## CONTEXT
+**Context:** widens [[adr-20-authorization-lobby]] rule 2 (adding a role scope or widening which
+routes a session reaches requires a new ADR, never a local exception) and reuses the
+group-per-concern precedent of [[adr-11-guardians]] and the `AccessRequest` + `post_save` signal
+pair of [[adr-20-authorization-lobby]] rule 3. It supersedes nothing: Cognito still
+authenticates and Django Groups remain the sole RBAC authority ([[adr-10-auth]] rules 1–2,
+intact). Rules only; the names enter [[GLOSSARY]] before their first use
+([[adr-01-glossary-and-localization]]).
 
-> Six real field roles, each with its own slice of what it sees and what it writes. One of them — the lot owner — is a client portal: it sees ONE client and no other, and that slice is a tenant-isolation boundary, decided and enforced in the backend.
+## Context
 
-## ASSERTIONS
+The template left two groups: `admins` (superset) and `ai_operators` (router only). The owner
+asked for the real field roles: six distinct functions, each with its own cut of what it can see
+and load. One of them — the lot owners — is a **client portal**: it sees ONE client's data and
+nobody else's. That cut is a tenant isolation boundary, not a UI convenience, and that is why it
+is decided and enforced in the backend.
 
-1. The six roles are Django groups created by migration: `field_managers`, `feed_operators`, `lot_owners`, `field_admins`, `feedlot_owners` and `workshop`. `admins` retains the superset and `ai_operators` remains router-only. Authorization is decided by Group membership, read in Django and never from a Cognito claim ([[adr-10-auth]] rule 2); their names enter [[GLOSSARY]] before first use. The entire role → area → method matrix lives centralized in `apps/users/roles.py` (`GroupMatrixPermission`, with `read_groups` and `write_groups` per functional area): a viewset only references its area class, and adjusting who can do what means editing that single file.
-2. `GroupMatrixPermission` accepts safe methods if the user is in `read_groups` and write methods if in `write_groups`; `admins` always passes. A role can read an area without being able to write it.
-3. `lot_owners` is read-only and its scope is exactly the client-keyed routes enumerated by this rule and [[adr-45-lot-owner-assistant-access]] rule 1: metrics, the client account, and the conversational assistant. `ClientScopedReadPermission` compares the `client_id` in the route against the client linked to the session and rejects on mismatch. No raw domain table is exposed to them.
-4. The user→client link is a nullable FK `client` on `AccessRequest`, set by an admin in `/admin/` ([[adr-20-authorization-lobby]] rule 3), never self-service. A `lot_owners` with no linked client sees no client — fails closed — never all of them. The field does not grant authority: group membership activates scoping and `client` only says which one.
-5. `feedlot_owners`, `field_managers` and `admins` read without per-client scoping: they are internal feedlot roles, not tenants. The scoping of rule 3 applies only to `lot_owners`.
-6. There is no manual-debit endpoint: "loading debts" is fulfilled by the events that already post and by `Payment`, all writable by `field_managers`. A manual adjustment, if the business requires it, enters through [[API]] with its own change and never by mutating an entry ([[adr-25-account-ledger]] rule 1).
-7. Every endpoint declares its permission class in [[API]] before the code ([[adr-51-api-and-backend]] rule 1): the Auth column names the class, and therefore the groups, that protect the route.
-8. `/api/me/` exposes the linked client so the frontend can trim the UI. That gate is convenience; the barrier is the backend.
+## The six roles (Django groups)
 
-## FORBIDDEN
+| Role (business) | Django group | Nature |
+|---|---|---|
+| Field manager | `field_managers` | staff; sees everything operational; loads debts (accounts) |
+| Feed operator (mixer) | `feed_operators` | staff; prepares the mixer (loading orders, feeding, bunk reading) |
+| Lot owners | `lot_owners` | client portal; **read-only**; bounded to THEIR client |
+| Field administrative | `field_admins` | staff; loads goods receipts into stocks (field and own-by-contract) |
+| Feedlot owner | `feedlot_owners` | staff/owner; **read** across all clients (cattle by contract and own) |
+| Workshop users | `workshop` | staff; loads machinery, maintenance, fuel, alfalfa (crops) |
 
-- **NEVER** let a `lot_owners` reach a route outside the enumerated list (rule 3). The portal is a tenant boundary, and expanding it requires an ADR, never a local exception.
-- **NEVER** give default access to a `lot_owners` with no linked client (rule 4). Fails closed; the opposite exposes all clients through an empty field.
-- **NEVER** scatter the permission matrix across viewsets (rule 1). Spread across fifty files it falls out of sync and ceases to be auditable.
-- **NEVER** decide a permission in the frontend (rule 8). Navigation gating is UX; the barrier lives in Django.
-- **NEVER** open a manual-debit endpoint (rule 6). The ledger is immutable and convenience does not justify opening a direct write to an entry.
+`admins` keeps the superset: it can do everything and is accepted by every permission class
+(short-circuited in the base class). `ai_operators` remains router-only and is added to no other
+class ([[adr-11-guardians]], [[GLOSSARY]]).
 
-## REJECTED
+## Decisions
 
-- **Isolating `lot_owners` by queryset in each model** — filtering ~15 models by their path to the client. Rejected by surface area: a single error in one path leaks another tenant's data. Confining the portal to routes already keyed by `client_id` reduces everything to a single testable comparison.
-- **Letting the user choose their client** — the link declared by whoever requests access. Rejected by rule 4: it is the same self-service door that [[adr-20-authorization-lobby]] rule 3 closed.
-- **One permission class per role/area/method combination** — bespoke permissions per endpoint. Lost against rules 1 and 2: the matrix with `read_groups`/`write_groups` covers the requirement without multiplying classes.
+### 1. A role is a Django Group; the matrix lives in a single file
 
-## RELATED
+Each role is an `auth.Group` created by migration (the same pattern as `admins`,
+[[adr-10-auth]]). Authorization is decided by Group membership, read in Django, never from a
+Cognito claim ([[adr-10-auth]] rule 2). The whole role→area→method matrix lives centralized in
+`apps/users/roles.py` (`GroupMatrixPermission` with `read_groups` / `write_groups` per
+functional area); a viewset only references its area class. Adjusting who can do what is editing
+that single file, not hunting permissions across every app.
 
-### related adrs
+*Why:* a matrix scattered across 50 viewsets drifts out of sync. Centralizing it makes it
+auditable at a glance and cheap to correct when the owner tunes it.
 
-- [[docs/adrs/adr-20-authorization-lobby]] — rules 2 and 3, session scope and how a role is granted
-- [[docs/adrs/adr-10-auth]] — rules 1–2, Cognito authenticates and Django authorizes
-- [[docs/adrs/adr-45-lot-owner-assistant-access]] — the third route the portal reaches
-- [[docs/adrs/adr-25-account-ledger]] — rule 1, why there is no manual debit
-- [[docs/adrs/adr-51-api-and-backend]] — rule 1, the gate declared in [[API]] before the code
+### 2. `read`/`write` are separated by HTTP method within each area
 
-### related files
+`GroupMatrixPermission` accepts safe methods (GET/HEAD/OPTIONS) if the user is in `read_groups`
+and write methods (POST/PUT/PATCH/DELETE) if they are in `write_groups`. `admins` always passes.
+A role can read an area without being able to write it (e.g. the feedlot owner reads stocks but
+does not load them).
 
-- [[docs/API]] — the Auth column of each route
-- [[docs/AUTH]] — the session on which the role is decided
-- [[docs/GLOSSARY]] — the names of the six groups
-- [[docs/feedlot/09-usuarios-y-permisos]] — the field functions these roles model
+*Why:* almost every role is "see this, load that". Modelling read and write as separate sets per
+area covers the request without a class per combination.
+
+### 3. Lot owners are confined to a per-client surface, gated by the route's `client_id`
+
+`lot_owners` is **read-only** and its scope is exactly the routes keyed by a client: the metrics
+(`/api/metrics/{client_id}/…`) and the client's account
+(`/api/clients/{id}/account|ledger|outstanding`). `ClientScopedReadPermission` compares the
+route's `client_id`/`pk` against the client bound to the session (`AccessRequest.client`,
+decision 4) and **rejects (404/403) on a mismatch**. The raw list of animals/feedings/etc. is not
+exposed to them: they see **aggregated metrics of their cattle and their balance** — exactly what
+was asked — and no table that could mix clients.
+
+*Why:* isolating by queryset across ~15 models (each with its own path to the client) is where a
+single mistake leaks another tenant's data. Confining the portal to the routes already keyed by
+`client_id` reduces the surface to **one** comparison, testable and unambiguous. Zero exposure by
+default is preferable to a broad, fragile filter.
+
+### 4. The user→client link is a field on `AccessRequest`, set by an admin
+
+`AccessRequest` gains a nullable `client` FK → `clients.Client`. An admin sets it in `/admin/`
+(the same posture as [[adr-20-authorization-lobby]] rule 3: a grant is an admin action, never
+self-service). A `lot_owners` with no linked `client` sees **no** client — it fails closed —
+never "all by default". The field grants no authority by itself: membership in the `lot_owners`
+group is what activates the scoping; `client` only says *which one*.
+
+*Why:* it reuses the existing grant machinery and keeps the access decision in Django and in an
+admin's hands. Failing closed on a missing link is the only safe option for a tenant boundary.
+
+### 5. The feedlot owner and the field manager see all clients; they are not scoped
+
+`feedlot_owners` and `field_managers` (and `admins`) read with no per-client cut: the feedlot
+owner's request is to aggregate "how many animals I have, by contract and own", which is a
+cross-client view. Decision 3's per-client scoping applies **only** to `lot_owners`.
+
+*Why:* they are internal feedlot roles, not tenants. Cutting them by client would contradict
+their function.
+
+### 6. The manager's "loading debts" is events and payments, not a manual debit
+
+The ledger is event-sourced and immutable ([[adr-25-account-ledger]] rule 1): there is no
+"manual debit" endpoint. "Loading debts into current accounts" is served by what already posts to
+the ledger — events that charge (feeding from own stock, sanitary) and `Payment` (credit) — all
+writable by `field_managers`. A manual adjustment endpoint, if the business asks for it, enters
+as its own change through [[API]] and [[adr-07-development-flow]], never by mutating an entry.
+
+*Why:* we honour the ledger doctrine. The convenience of an arbitrary debit does not justify
+opening a direct write to the entry that [[adr-25-account-ledger]] closed.
+
+### 7. Every feedlot endpoint declares its permission class in [[API]] before the code
+
+[[API]]'s Auth column stops saying a generic `session` for the gated routes: it states the
+permission class (and therefore the groups) protecting them ([[adr-03-api-and-backend]] rule 1).
+Changing a route's gating is changing its row first.
+
+*Why:* [[API]] is the SSOT of the route contract; the gating is part of the contract.
+
+## Consequences
+
+- The backend enters only through [[API]] ([[adr-03-api-and-backend]]) and is born through the
+  [[TDD]] flow ([[adr-07-development-flow]]); this ADR grants no exception to that path.
+- Migrations: one creates the six groups; another adds `AccessRequest.client`. No domain model is
+  refactored — the extraction looks forward ([[adr-32-multi-rubro-assets]] rule 2).
+- `/api/me/` gains the linked client (id + name) so the frontend can scope the UI; the backend
+  remains the security boundary, the frontend is only UX.
+- The frontend gates navigation and routes by `me.groups` and uses `me.client` for the lot
+  owner's portal; that gating is convenience, not the barrier (the barrier is the backend).
+- Decision 1's matrix is a pre-v1 iteration surface: the owner tunes it by editing `roles.py` and
+  this table; changes to rules 1–7 are semantic and MUST supersede this ADR
+  ([[adr-00-adr-doctrine]] rule 4).

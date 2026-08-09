@@ -1,54 +1,113 @@
 ---
 title: adr-40-sanitary-plan-schedule
 type: adr
-category: backend
-use_case: load a sanitary plan or its doses, enrol an animal or lot, read which vaccine is pending, touch the derived schedule
+status: active
 created: 2026-07-25
-modified: 2026-08-04
 tags: [adr, feedlot, sanitary, vaccination, plan, schedule, phase-13]
 ---
 
-# ADR-40 — The Sanitary Plan and Vaccination Schedule
+# ADR-40 — the sanitary plan and the vaccination schedule
 
-## CONTEXT
+**Context:** grows by addition on top of `sanitary`
+([[adr-49-domain-layer-and-growth-by-addition]] rule 1), reuses the animal/lot XOR constraint
+of [[adr-26-livestock-individual-and-lot]] and the event-sourced posture of
+[[adr-49-domain-layer-and-growth-by-addition]] rule 3. Extends
+[[adr-28-animal-lifecycle-and-sanitary]] without touching the charging that ADR fixed. Rules
+only; the entities live in [[FEEDLOT-DATA-MODEL]].
 
-> The plan is future intention —which vaccine is due and when— and the `HealthEvent` is a past fact. They are distinct things and are not collapsed: the plan schedules, the event applies and charges, and the pending status comes from crossing the two.
+## Context
 
-## ASSERTIONS
+Phase 2 left the `HealthEvent`: a one-off application that already happened and that is always
+charged ([[adr-28-animal-lifecycle-and-sanitary]] decision 5). What is missing is the other
+thing every feedlot manages: the **sanitary plan** — the schedule of which vaccine/treatment is
+due and when, against which what is **pending** is controlled. A plan is future intent; a
+`HealthEvent` is a past fact. They are distinct things and are not collapsed. The sanitary
+planning layer is added to the `sanitary` app, without touching how charging works.
 
-1. `SanitaryPlan` and `SanitaryPlanItem` are editable catalogues with full CRUD: "loading a plan" means creating the plan and its doses. `PlanEnrollment` —enrolling an animal or lot with a start date— is a dated fact: `list`/`retrieve`/`create`, no `update` or `destroy` ([[adr-24-feedlot-domain]] rule 3). Same idiom as `Ration`/`LoadingOrder`: the recipe is edited, the execution is immutable.
-2. Each `SanitaryPlanItem` sets a `HealthProduct` and a `day_offset` in days from the enrolment's `start_date`. The due date is derived per enrolment and is never stored as an absolute date in the template, which is what makes the plan reusable.
-3. The status of each dose is derived and not persisted: it is **applied** when a `HealthEvent` of the same target and product with date ≥ `start_date` exists; otherwise it is **pending** when its due date has passed and **upcoming** when it has not. Without enrolments the schedule is an empty list, never a fabricated state ([[adr-29-metrics-derivation]] rule 2).
-4. No model in this phase posts a ledger entry. The sanitary charge continues to come exclusively from `HealthEvent` via `register_health_event` ([[adr-28-animal-lifecycle-and-sanitary]] rule 5): a plan is intention and an enrolment is a schedule commitment, and the charge appears when the dose is actually applied.
-5. `enroll_in_plan` rejects in the service —not in the view— an inactive plan, a target that does not belong to the client, a non-active target, and the absence of the exact XOR. Late loading with a retroactive date is accepted as long as the target remains active.
-6. A `PlanEnrollment` points to an `Animal` or to a `Lot`, never both and never neither: `CHECK` with two nullable FKs, identical to the one for lifecycle events ([[adr-26-livestock-individual-and-lot]] rule 3).
-7. The derived schedule is a read-only `GET` —the `schedule` action on the enrolment viewset— computed at read time. `HealthEvent` is not refactored: the "applied" status is derived by inspecting existing events, without adding a field or FK to it ([[adr-32-multi-rubro-assets]] rule 2). No sanitary stock is tracked in this phase.
+## Decisions
 
-## FORBIDDEN
+### 1. The plan is a reusable editable template; the enrollment is an immutable event
 
-- **NEVER** persist `applied`, `pending`, or `upcoming` as a flag (rule 3). The pending status is a statement about the herd's actual sanitary condition and comes from the facts, not a checkbox someone forgets to tick.
-- **NEVER** store absolute dates in the template (rule 2). It would tie the plan to a single animal and it would cease to be a template.
-- **NEVER** charge on enrolment (rule 4). It would charge for a vaccine that may never be applied and would reopen the double-charge issue the doctrine closed.
-- **NEVER** edit an enrolment (rule 1). It is the fact that that lot was started on that plan on that day.
-- **NEVER** validate the enrolment in the view (rule 5). The rule lives in the service, which view, admin, and command all share.
+`SanitaryPlan` + `SanitaryPlanItem` are master data: a ModelViewSet with full CRUD — "loading a
+plan" is creating the plan and its doses. `PlanEnrollment` (enrolling an animal or lot in a
+plan with a start date) is a dated fact: list/retrieve/create, without update or destroy
+([[adr-49-domain-layer-and-growth-by-addition]] rule 3).
 
-## REJECTED
+*Why:* a plan has composition that gets corrected (a dose is added, a day is adjusted); an
+enrollment is a fact — "this lot was started on this plan on this day" — that is not rewritten.
+The same idiom as `Ration`/`LoadingOrder` (adr-33): the recipe is edited, the execution is
+immutable.
 
-- **Collapsing the plan and the `HealthEvent`** — a single model that serves as both scheduling and application, with a field indicating whether it has occurred. Rejected because it mixes intention and fact: the event is charged and the plan is not, and the flag would replace the derivation of rule 3.
-- **An `applied` flag on the dose** — marking the dose as applied when loading the event. Rejected against rule 3: the schedule and what was actually applied could contradict each other, which is exactly what deriving prevents.
-- **Sanitary stock in this phase** — inventory on top of the schedule. Still not tracked, for the same reason as in [[adr-28-animal-lifecycle-and-sanitary]]: the real problem with vaccines is expiry and the cold chain, not the balance.
+### 2. The schedule is relative; the due date is derived, never stored
 
-## RELATED
+Each `SanitaryPlanItem` fixes a `HealthProduct` and a `day_offset` (days from the enrollment's
+`start_date`). A dose's due date is **derived** (`start_date + day_offset`) per enrollment; no
+absolute date is stored in the plan. That way one plan serves many targets, each with its own
+start date.
 
-### related adrs
+*Why:* a vaccination schedule is "N days after entering"; storing absolute dates in the
+template would tie it to a single animal. The relative offset makes the plan reusable, which is
+the whole point of a template.
 
-- [[docs/adrs/adr-28-animal-lifecycle-and-sanitary]] — the `HealthEvent` that charges and against which the pending status is derived
-- [[docs/adrs/adr-24-feedlot-domain]] — rules 1 and 3, addition and immutable event
-- [[docs/adrs/adr-26-livestock-individual-and-lot]] — rule 3, the enrolment XOR
-- [[docs/adrs/adr-33-feedyard-operating-loop]] — the editable template / immutable execution precedent
-- [[docs/adrs/adr-29-metrics-derivation]] — rule 2, never a filler state
+### 3. Each dose's status is derived by crossing the schedule with the `HealthEvent`s
 
-### related files
+`applied` / `pending` / `upcoming` is not persisted anywhere. It is derived: a dose is
+**applied** when a `HealthEvent` exists for the same target and the same product with a date ≥
+`start_date`; otherwise it is **pending** when its due date has already passed (`due_date ≤
+as_of`) and **upcoming** when it has not. With no enrollments, the schedule is an empty list —
+never a filler zero nor an invented status (the posture of [[adr-29-metrics-derivation]] rule
+2).
 
-- [[docs/FEEDLOT-DATA-MODEL]] — `SanitaryPlan`, `SanitaryPlanItem`, `PlanEnrollment`
-- [[docs/API]] — the plan, enrolment, and schedule routes
+*Why:* the pending set is a claim about the herd's real sanitary state, and it has to come out
+of the facts (the `HealthEvent`s), not out of an editable flag someone forgets to tick.
+Deriving it guarantees that the schedule and what was actually applied cannot contradict each
+other — they are the same source.
+
+### 4. Neither the plan nor the enrollment touches the ledger
+
+No model in this phase posts an entry. Sanitary charging remains exclusively the
+`HealthEvent`'s via `register_health_event` ([[adr-28-animal-lifecycle-and-sanitary]] decision
+5, [[adr-25-account-ledger]]). A plan is intent; an enrollment is a schedule commitment;
+neither is an input delivered. The charge appears only when the dose is actually applied, and
+that is a `HealthEvent`.
+
+*Why:* a single charging path. Charging on enrollment would charge a vaccine that may never be
+applied, and would reopen the door to the double charge the doctrine closed (a fact is stated
+once, adr-49 rule 5).
+
+### 5. The enrollment validates in the service, not in the view
+
+`enroll_in_plan` rejects, in the **service**, an inactive plan, a target that does not belong
+to the client, a non-active target (dead/sold/departed is not enrolled) and the absence of the
+exact animal/lot XOR. Late entry with a retroactive date is accepted while the target is still
+active — the same field norm as adr-28.
+
+*Why:* business rules live in the service, the single write point, so that view, admin and
+command share the same validation.
+
+### 6. One single target per enrollment, at the database level
+
+A `PlanEnrollment` points to an `Animal` OR a `Lot`, never both and never neither — a `CHECK`
+constraint with two nullable FKs, identical to the one on lifecycle events
+([[adr-26-livestock-individual-and-lot]] rule 3, [[adr-28-animal-lifecycle-and-sanitary]]
+decision 1).
+
+*Why:* reusing the already-proven shape avoids a polymorphic table and keeps the query direct.
+
+## Consequences
+
+- The backend enters only through [[API]] ([[adr-03-api-and-backend]]) and is born through the
+  [[TDD]] flow ([[adr-07-development-flow]]); this ADR grants no exception to that path.
+- The migrations are three new tables in `sanitary` (`SanitaryPlan`, `SanitaryPlanItem`,
+  `PlanEnrollment`); nothing outside the app, nothing in `ledger`.
+- The derived schedule is a read-only `GET` (the `schedule` action of the enrollments viewset);
+  it is computed on read, never materialized as an editable field
+  ([[adr-49-domain-layer-and-growth-by-addition]] rule 3).
+- No environment variables are added: it is internal data, with no external services.
+- `HealthEvent` is not refactored: the "applied" status is derived by looking at the existing
+  events; no field and no FK is added to `HealthEvent` (the extraction looks forward,
+  [[adr-32-multi-rubro-assets]] rule 2).
+- No sanitary stock is kept in this phase (adr-28 decision 6 stands): the plan schedules
+  applications, not holdings.
+- Any change to rules 1–6 is semantic and MUST supersede this ADR
+  ([[adr-00-adr-doctrine]] rule 4).

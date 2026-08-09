@@ -1,56 +1,101 @@
 ---
 title: adr-30-market-prices-connectors
 type: adr
-category: backend
-use_case: write or fix a price connector, ingest a date, choose a reference source, test a parser against a fixture
+status: active
 created: 2026-07-23
-modified: 2026-08-04
-tags: [adr, feedlot, market, prices, connectors]
+tags: [adr, feedlot, market, prices, connectors, phase-4]
 ---
 
-# ADR-30 — Reference prices and source connectors
+# ADR-30 — reference prices and source connectors
 
-## CONTEXT
+**Context:** implements [[06-precios-hacienda]] with the corrections of [[06b-verificacion-fuentes-precios]] and [[06c-segunda-fuente-automatica]].
 
-> Livestock prices are an external market reference value: they are not the account's currency, which remains in ARS at historical cost. Each source enters through a connector that separates networking from parsing and fails in a distinguishable way.
+## Context
 
-## ASSERTIONS
+The system needs reference cattle prices for metrics and for the finance advisor. They
+are not the account's currency — that stays in ARS at the historical price — but an
+external market value. Document 06 assumed sources that, once verified, turned out to be
+different from what was expected.
 
-1. Cañuelas is the primary daily source and datos.gob.ar is discarded: its official novillo series ended in 2019, verified against the live site.
-2. IPCVA is the second automatic source — server-rendered pages, monthly redundancy from an independent provider — and ROSGAN remains a manual-entry source, because it builds its table with JavaScript and publishes periodic auctions, not a daily price.
-3. Each connector separates `fetch` (brings bytes, uses the network) from `parse` (interprets, pure). Tests target `parse` against a fixed fixture, never the live site.
-4. The parser maps columns by reading the header row, never by position. If the site reorders columns, values do not slip to the wrong field, and if the header disappears it fails instead of saving garbage.
-5. Three states are distinguished: provisional page for the current day → empty, not an error; table present with no rows (day with no operations) → empty; table absent (the HTML changed) → `ConnectorError`.
-6. Ingestion is idempotent by `(source, category, date)`: re-ingesting updates the row, not duplicates it. The raw payload is saved in `raw` to redo parsing without re-fetching.
-7. A failed source does not stop the others: `ingest_prices` isolates each one, records the failure, and continues. When there is a gap, `latest_price` returns the last known value.
-8. Two automatic sources are never averaged. Cañuelas is a daily physical market price in ARS and IPCVA is a monthly index in USD/kg: they measure different things with different lag, are stored separately by their `source`, and the consumer chooses.
-9. `MarketPrice` stores minimum, maximum, average, median, and head count, not just the average, because the sources publish them and the advisor can use them.
+## Decisions
 
-## FORBIDDEN
+### 1. Cañuelas is the primary source, not datos.gob.ar
 
-- **NEVER** average two sources (rule 8). That would fabricate a number no source publishes, and with different units it is not even an average.
-- **NEVER** map columns by position (rule 4). A reordering of the site saves prices in the wrong field without failing.
-- **NEVER** confuse "no operations took place" with "the HTML changed" (rule 5). The second case would go unnoticed for days reading as a quiet market.
-- **NEVER** test a parser against the live site (rule 3). The site goes down and changes, and the test would stop telling whether the parser is correct.
-- **NEVER** hide a connector failure with a silent `try/except` (rule 7). Per-source isolation exists to record the failure, not to hide it.
+The official steer series on datos.gob.ar ended in 2019 (verified). The Mercado
+Agroganadero de Cañuelas publishes daily prices by category and is alive. Document 06's
+strategy is inverted: Cañuelas primary, datos.gob.ar discarded.
 
-## REJECTED
+### 2. IPCVA is the second automatic source; ROSGAN stays manual
 
-- **datos.gob.ar as the primary source** — the strategy assumed by document 06. Dropped on verification: the official novillo series ends in 2019. Would reopen only if the agency resumed it.
-- **ROSGAN as an automatic source** — discarded due to site construction: JavaScript builds the table and what it publishes are periodic auctions, not a daily price. Remains as a manual-entry index.
-- **Averaging Cañuelas and IPCVA into a single price** — one reference number, more convenient for the dashboard. Rejected by rule 8; consumer convenience does not justify inventing the series.
+IPCVA serves server-rendered pages (scrapeable); ROSGAN builds its table with JavaScript
+and publishes periodic auctions, not a daily price. IPCVA gives monthly redundancy from an
+independent provider; ROSGAN stays as a manually loaded index. Detail in
+[[06c-segunda-fuente-automatica]].
 
-## RELATED
+### 3. `fetch` and `parse` are separate steps
 
-### related adrs
+Every connector separates fetching the bytes (`fetch`, with network) from interpreting
+them (`parse`, pure). The parser is therefore tested against a fixed fixture without
+depending on the real site, which goes down and changes. The tests target `parse`.
 
-- [[docs/adrs/adr-25-account-ledger]] — rule 3, why the account is not redenominated with these prices
-- [[docs/adrs/adr-39-gross-margin-and-fx]] — the margin that consumes this reference price
-- [[docs/adrs/adr-29-metrics-derivation]] — the gap contract that `latest_price` respects
+### 4. The parser reads the header to map columns
 
-### related files
+The Cañuelas connector does not assume the column order: it reads the header row and maps
+name→index. If the site reorders columns, values do not silently slide into the wrong
+field; and if the header disappears, it fails with an error instead of storing garbage.
 
-- [[docs/feedlot/06-precios-hacienda]] — the sources, their URLs, and their forms
-- [[docs/feedlot/06b-verificacion-fuentes-precios]] — the verification against the live sites
-- [[docs/feedlot/06c-segunda-fuente-automatica]] — IPCVA, its series, and its unit caveat
-- [[docs/FEEDLOT-DATA-MODEL]] — `MarketPrice` and `MarketSource`
+### 5. Three distinct states, three distinct responses
+
+- **Provisional page** (same day, data not closed) → returns empty, not an error.
+- **Table present with no rows** (a day with no trading) → returns empty.
+- **Table absent** (the HTML changed) → `ConnectorError`.
+
+Confusing them would make a change to the website read as "there were no prices" and go
+unnoticed for days.
+
+### 6. Idempotent ingestion by (source, category, date)
+
+Re-ingesting a date updates the row, it does not duplicate it. The same discipline as the
+rest of the system: the source is the truth, the row is a cache of the last read. The raw
+payload is stored in `raw` so the parse can be redone without fetching again.
+
+### 7. One source failing does not stop the others
+
+The `ingest_prices` command isolates each source: if one goes down or changed its HTML, it
+logs that and carries on with the others. No metric depends on an external source always
+being up; when there is a gap, `latest_price` returns the last known value.
+
+### 8. Two automatic sources are not averaged
+
+Cañuelas (daily, physical market) and IPCVA (monthly, index) measure different things with
+different lag. They will differ. The system stores both with their `source` and lets the
+dashboard or the advisor choose according to the use. Averaging them would manufacture a
+number that no source publishes.
+
+## Integration points — resolved against the live site
+
+The two that were still open were closed by verifying the real site (2026-07):
+
+1. **Cañuelas — the date form.** Confirmed: the report is handled by a POST to the same
+   URL (`hacienda1.dll/haciinfo000502`) with `txtFechaIni`/`txtFechaFin` in `DD/MM/YYYY`
+   plus hidden fields. A bare GET returns the current day, still provisional. `fetch`
+   posts the closed day; the POST is isolated in `build_form` (pure, tested) because
+   `fetch` is network. Verified live: 22/07 → 18 rows, 21/07 → 19 rows, a day with no
+   trading → 0 rows.
+2. **IPCVA — the data endpoint.** Corrected: "Precios en Pie" is NOT a chart builder — it
+   is `vista_precios.php?id=1`, a server-rendered HTML table (the earlier path
+   `vista_precios2.php` was the different international view). `fetch` posts a range
+   (`mes_desde`/`ano_desde`/`mes_hasta`/`ano_hasta` + `categorias[]`/`paises[]`) and
+   `parse` reads the table, mapping columns by their header (rule 4). **Unit caveat:**
+   this series is the **international** Novillos index **in USD/kg**, not ARS like
+   Cañuelas — different by design, separated by `source` and never averaged with Cañuelas
+   (rule 8). Every row records `currency: "USD"` in `raw`. The test runs against
+   `fixture_ipcva.html`, a real page of the Novillos/Argentina series (Jan–Jun 2025).
+
+## Consequences
+
+- The Cañuelas scraper is the only automatic daily path: it needs real monitoring (an
+  alert on N empty days or on out-of-range values), not a silent `try/except`. Per-source
+  isolation enables it; the alert is added when it is operated.
+- The `MarketPrice` model stores min/max/average/median/head, not only the average,
+  because the sources give them and the advisor might use them.

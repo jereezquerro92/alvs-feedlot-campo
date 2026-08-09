@@ -1,54 +1,72 @@
 ---
 title: adr-29-metrics-derivation
 type: adr
-category: backend
-use_case: add or change a metric, graph a number in the frontend, decide what to return when data is missing, read costs or growth for a client
+status: active
 created: 2026-07-21
-modified: 2026-08-04
 tags: [adr, feedlot, metrics, derivation, phase-3]
 ---
 
-# ADR-29 — Metrics derivation and the "not calculable" contract
+# ADR-29 — metric derivation and the "not calculable" contract
 
-## CONTEXT
+**Context:** consumes [[adr-25-account-ledger]] and [[adr-28-animal-lifecycle-and-sanitary]]; [[adr-27-advisors-generative]] will consume it.
 
-> Every business number is defined once, in the backend, as a pure function over events. When inputs are missing the function returns `null` with the reason, never a filler zero.
+## Context
 
-## ASSERTIONS
+The dashboard, the reports and the Phase 5 advisors need the same numbers. If each
+computes them on its own, three consumers end up with three definitions of "feed
+conversion" and none of them is the right one.
 
-1. Metrics are derived in `apps.metrics`, which has no models: it exposes pure functions over the operational events. The frontend graphs what it receives and does not calculate. A single definition of each number, shared by the dashboard, reports, and advisors.
-2. A metric without inputs returns `null` alongside a `not_calculable` field with the cause (`no_measured_growth`, `no_weight_gain`, `no_intake_in_period`, …). Never a zero, a filler average, or an estimate.
-3. `kilos_gained` accumulates only the segments between weighings whose ADG is calculable ([[adr-28-animal-lifecycle-and-sanitary]] rule 2), and reports how many segments were skipped: without that counter there is no way to distinguish "the herd did not gain weight" from "we did not measure it".
-4. `cost_breakdown` sums only debits. A payment is a credit: it does not reduce the period's cost, it reduces the balance. How much it cost and how much is owed are two different questions.
-5. Inconsistencies are shown, not blocked. Loading a ration dated after an animal's death is allowed — late entry is the norm in the field — and the dashboard flags it for someone to review.
-6. Every metrics consumer handles `null`. A frontend that assumes a number always breaks, and it is correct that it breaks in development.
+## Decisions
 
-## FORBIDDEN
+### 1. Metrics are derived in the backend, in a single app
 
-- **NEVER** calculate a metric in the frontend (rule 1). A metric is an assertion about the client's money and kilos, and in the browser it is neither auditable nor testable.
-- **NEVER** return zero when an input is missing (rule 2). A zero graphs the same as a real zero and tells the operator everything is fine.
-- **NEVER** estimate against a theoretical weight to fill a gap (rules 2–3). The number comes out plausible and false, which is worse than not coming out at all.
-- **NEVER** subtract a payment from cost (rule 4). It makes a paying client appear cheaper to feed.
-- **NEVER** block an entry for being inconsistent (rule 5). The operator falsifies the date to keep working and then the data is truly lost.
+`apps.metrics` has no models: it exposes pure functions over the operational events. The
+frontend charts what it receives; it does not compute.
 
-## REJECTED
+*Why:* a metric is a claim about the client's money and kilos. It has to be auditable,
+testable and reproducible, and none of that is achieved in JavaScript inside the browser.
+It also guarantees that the Phase 5 advisor and the chart the client looks at say the same
+thing.
 
-- **Calculating metrics in each consumer** — the dashboard, the report, and the advisor each with their own formula. That is exactly the problem this ADR exists to close: three definitions of "feed conversion" and none correct.
-- **Materializing daily summaries per client from the start** — aggregate tables instead of scanning events. Deferred, not discarded: with real volume it will be needed, and the function interface does not change when that happens, only its implementation.
-- **Blocking late or inconsistent entries** — validate against the death date and reject. Lost to rule 5: falsified data is worse than uncomfortable data.
+### 2. A metric that cannot be computed returns `null` and the reason
 
-## RELATED
+No function returns zero, a filler average or an estimate when data is missing. It returns
+`null` together with a `not_calculable` field carrying the cause (`no_measured_growth`,
+`no_weight_gain`, `no_intake_in_period`, …).
 
-### related adrs
+*Why:* a zero is charted exactly like a real zero. A feed conversion invented over a lot
+with no weighings reads as a management figure and can justify a purchasing decision. The
+explicit gap tells the operator what they have to go and measure; the invented number
+tells them everything is already fine.
 
-- [[docs/adrs/adr-28-animal-lifecycle-and-sanitary]] — rule 2, the non-calculable ADG that rule 3 accumulates
-- [[docs/adrs/adr-25-account-ledger]] — the entries that rule 4 sums
-- [[docs/adrs/adr-27-advisors-generative]] — the generative consumer of these numbers
-- [[docs/adrs/adr-42-pen-conversion-honest-cut]] — the same honest cut, by pen
-- [[docs/adrs/adr-39-gross-margin-and-fx]] — the margin derived over these functions
+### 3. Growth is summed only over measurable segments
 
-### related files
+`kilos_gained` accumulates only the stretches between weighings whose ADG is calculable
+(adr-28 rule 2), and reports how many stretches were skipped.
 
-- [[docs/FEEDLOT]] — what each number means in the operation
-- [[docs/FEEDLOT-DATA-MODEL]] — the events over which derivation runs
-- [[docs/API]] — the metrics routes
+*Why:* without that counter there is no telling "the herd did not gain" from "we did not
+measure it". They are opposite situations and the right answer to each is different.
+
+### 4. Payments are not costs
+
+`cost_breakdown` sums debits only. A payment is a credit and does not reduce the period's
+cost; it reduces the balance.
+
+*Why:* confusing them makes a client who pays look cheaper to feed. They are two distinct
+questions: how much did it cost, and how much do they owe.
+
+### 5. Inconsistencies are shown, not blocked
+
+Recording a ration dated after the animal's death is allowed: late data entry is the norm
+in the field. The dashboard flags it as an inconsistency so that someone looks.
+
+*Why:* blocking the entry forces the operator to falsify the date in order to keep
+working, and there the data is truly lost. Better to accept it and mark it.
+
+## Consequences
+
+- Every consumer of metrics must handle `null`. A frontend that assumes there is always a
+  number will break, and it is right that it breaks in development and not in production.
+- Aggregations walk events: at real volume, daily per-client summaries will have to be
+  materialized. The functions' interface does not change when that happens, only their
+  implementation.
